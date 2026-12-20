@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Q-IO 萬用手冊 (子彈筆記 × 工地照片與錄音 × 收支記帳 × 跨平台行事曆 v73)</title>
+  <title>Q-IO 萬用手冊 (子彈筆記 × 工地照片與錄音 × 收支記帳 × 跨平台行事曆 v74)</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; }
     body { background-color: #f4e6d8; margin: 0; padding: 8px; display: flex; justify-content: center; }
@@ -164,6 +164,26 @@
     .badges-wrapper.count-2 .sticker-badge { height: calc(50% - 1px); }
     .badges-wrapper.count-3 .sticker-badge { height: calc(33.3% - 1.5px); }
     .badges-wrapper.count-4 .sticker-badge { height: calc(25% - 1.5px); }
+
+    /* 僅手機窄螢幕：月曆行程文字自動換行，避免變成 ... 省略號；電腦與平板維持不變 */
+    @media (max-width: 600px) {
+      .sticker-badge {
+        padding: 1px;
+        align-items: flex-start;
+      }
+      .sticker-badge .badge-text {
+        white-space: normal;
+        overflow: hidden;
+        text-overflow: clip;
+        word-break: break-all;
+        overflow-wrap: anywhere;
+        line-height: 1.15;
+        font-size: 8px;
+        padding: 1px 1px;
+        text-align: left;
+      }
+    }
+
 
     /* 週檢視 */
     .week-view-container { display: none; padding: 8px; gap: 6px; flex-direction: column; background: #fffaf5; }
@@ -373,7 +393,7 @@
 <div class="notebook-shell">
   <!-- 頂部：標題 + 年份下拉 + 今天 -->
   <div class="header">
-    <div class="brand-title">📒 Q-IO 萬用手冊 <span style="font-size:0.72rem; background:#d35400; color:#fff; padding:1px 6px; border-radius:10px;">v73</span></div>
+    <div class="brand-title">📒 Q-IO 萬用手冊 <span style="font-size:0.72rem; background:#d35400; color:#fff; padding:1px 6px; border-radius:10px;">v74</span></div>
     <div class="header-controls">
       <select id="year-select" class="year-select" onchange="jumpToYear(this.value)"></select>
       <button class="pill-btn" onclick="jumpToToday()">📅 今天</button>
@@ -1631,9 +1651,9 @@
 
   async function exportDataToFile() {
     const mediaRecords = await getAllMediaFromDB();
-    const blob = new Blob([JSON.stringify({ version: 'v73', categoriesDatabase, stoneCompaniesDatabase, stickerTemplates, dayNotesDatabase, financeRecords, mediaRecords }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ version: 'v74', categoriesDatabase, stoneCompaniesDatabase, stickerTemplates, dayNotesDatabase, financeRecords, mediaRecords }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `qio_datenote_v73_${new Date().toISOString().slice(0,10)}.json`; a.click();
+    a.download = `qio_datenote_v74_${new Date().toISOString().slice(0,10)}.json`; a.click();
   }
 
   function importDataFromFile(e) {
@@ -1664,7 +1684,7 @@
   }
 
   function exportToICS() {
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Q-IO//DateNote v73//ZH-TW', 'CALSCALE:GREGORIAN'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Q-IO//DateNote v74//ZH-TW', 'CALSCALE:GREGORIAN'];
     dayNotesDatabase.forEach(n => {
       if (!n.startDate) return;
       const ds = n.startDate.replace(/-/g, '');
