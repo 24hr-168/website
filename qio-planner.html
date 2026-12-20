@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q-IO 萬用手冊 (子彈筆記 × 工地照片與錄音 × 收支記帳 × 跨平台行事曆 v73)</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; }
+    body { background-color: #f4e6d8; margin: 0; padding: 8px; display: flex; justify-content: center; }
+
+    .notebook-shell {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      background: #fff7ef;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.16);
+      overflow: hidden;
+      min-height: 860px;
+      border: 2px solid #e6cdb5;
+    }
+
+    @media (min-width: 768px) {
+      .notebook-shell { max-width: 980px; min-height: 92vh; }
+      .day-cell { height: 112px; }
+      .sticker-grid { grid-template-columns: repeat(6, 1fr); max-height: 180px; }
+    }
+    @media (min-width: 1280px) {
+      .notebook-shell { max-width: 1180px; }
+      .day-cell { height: 128px; }
+    }
+
+    /* 頂部標題與年份切換 */
+    .header {
+      background: #ffe4cc;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f0cba8;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .brand-title { font-size: 1rem; font-weight: bold; color: #b84400; display: flex; align-items: center; gap: 6px; }
+    .header-controls { display: flex; align-items: center; gap: 6px; }
+    .year-select {
+      padding: 3px 6px; border-radius: 8px; border: 1px solid #d35400;
+      background: #fff; color: #b84400; font-weight: bold; font-size: 0.8rem; cursor: pointer;
+    }
+    .pill-btn {
+      background: #fff; border: 1px solid #e6a87c; color: #c05000;
+      border-radius: 14px; padding: 3px 10px; font-size: 0.74rem; font-weight: bold; cursor: pointer;
+    }
+    .pill-btn:hover, .pill-btn.active { background: #d35400; color: #fff; border-color: #d35400; }
+
+    /* 活頁手冊式 1月~12月 彩色索引貼紙列 */
+    .month-tabs-strip {
+      display: flex;
+      gap: 3px;
+      padding: 5px 8px 0 8px;
+      background: #f9dcc0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 2px solid #d35400;
+    }
+    .month-tabs-strip::-webkit-scrollbar { display: none; }
+    .month-tab {
+      flex: 1 0 auto;
+      min-width: 34px;
+      text-align: center;
+      padding: 5px 6px;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.74rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #5c3a21;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid rgba(184, 68, 0, 0.2);
+      border-bottom: none;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .month-tab:hover { background: #fff; color: #d35400; }
+    .month-tab.active {
+      background: #d35400;
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 -2px 4px rgba(0,0,0,0.08);
+    }
+
+    /* 月 / 週 / 日 檢視切換列 */
+    .view-switcher-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: #fff2e6;
+      border-bottom: 1px solid #ead5c2;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .view-group { display: flex; gap: 4px; }
+    .view-btn {
+      padding: 4px 12px;
+      border: 1px solid #d7b79c;
+      background: #fff;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #6b4b35;
+      cursor: pointer;
+    }
+    .view-btn.active { background: #16a085; color: #fff; border-color: #16a085; }
+    .quick-date-jump { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; color: #6b4b35; }
+    .quick-date-jump input[type="date"] {
+      padding: 2px 6px; border: 1px solid #d7b79c; border-radius: 8px; font-size: 0.72rem; background: #fff;
+    }
+
+    /* 主體區：左內容 + 右側固定索引耳標 */
+    .workspace-row { display: flex; flex: 1; min-height: 0; }
+    .main-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    /* 日曆格子（月檢視） */
+    .calendar-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px;
+      background: #e0d0c0; padding: 3px;
+    }
+    .week-header { background: #fbeee6; text-align: center; font-size: 0.74rem; padding: 4px 0; font-weight: bold; color: #555; }
+    .week-header.sun { color: #e74c3c; }
+    .week-header.sat { color: #3498db; }
+
+    .day-cell {
+      background: #ffffff; height: 86px; padding: 2px; font-size: 0.72rem;
+      position: relative; cursor: pointer; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .day-cell.other-month { background: #fdfbf7; color: #bbb; }
+    .day-cell.selected { background: #e8f8f5; border: 2px solid #16a085; }
+    .day-cell.today-mark .day-num {
+      background: #e74c3c; color: #fff; border-radius: 50%; padding: 0 4px;
+    }
+    .day-header-row { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 15px; gap: 2px; }
+    .day-num { font-weight: bold; color: #333; font-size: 0.68rem; flex-shrink: 0; }
+    .day-money-pill {
+      font-size: 8.5px; font-weight: bold; padding: 0 3px; border-radius: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25;
+      max-width: 78%;
+    }
+    .day-money-pill.pos { background: #d4f7dc; color: #1e8449; border: 1px solid #a3e4d7; }
+    .day-money-pill.neg { background: #ffecec; color: #c0392b; border: 1px solid #f5b7b1; }
+    .day-money-pill.zero { background: #f2f3f4; color: #555; border: 1px solid #d5dbdb; }
+
+    .badges-wrapper { display: flex; flex-direction: column; gap: 2px; width: 100%; height: calc(100% - 16px); margin-top: 1px; overflow: hidden; }
+    .sticker-badge {
+      border-radius: 3px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(0,0,0,0.12); padding: 0 2px; flex-shrink: 0; width: 100%;
+    }
+    .sticker-badge .badge-text {
+      font-weight: bold; color: #111; background: rgba(255,255,255,0.92);
+      padding: 1px 2px; border-radius: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 8.5px; width: 100%; text-align: center;
+    }
+    .badges-wrapper.count-1 .sticker-badge { height: 100%; flex-direction: column; }
+    .badges-wrapper.count-2 .sticker-badge { height: calc(50% - 1px); }
+    .badges-wrapper.count-3 .sticker-badge { height: calc(33.3% - 1.5px); }
+    .badges-wrapper.count-4 .sticker-badge { height: calc(25% - 1.5px); }
+
+    /* 週檢視 */
+    .week-view-container { display: none; padding: 8px; gap: 6px; flex-direction: column; background: #fffaf5; }
+    .week-day-card {
+      background: #fff; border: 1px solid #ead5c2; border-radius: 10px; padding: 8px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .week-day-card.selected { border: 2px solid #16a085; background: #f2fbf9; }
+    .week-day-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 0.8rem; color: #b84400; cursor: pointer; }
+
+    /* 日檢視（子彈筆記頁面） */
+    .day-view-container { display: none; padding: 10px; background: #fffdf9; border-bottom: 1px solid #ead5c2; }
+    .day-view-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .day-view-title { font-size: 1rem; font-weight: bold; color: #16a085; }
+    .bujo-quick-add { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+    .bujo-quick-add select, .bujo-quick-add input {
+      padding: 5px 6px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.78rem;
+    }
+
+    /* 下方功能區（活頁紙底板） */
+    .bottom-sheet {
+      background: #ffffff; padding: 10px 12px; flex-grow: 1;
+      border-top: 2px solid #f0d7c0; display: flex; flex-direction: column;
+    }
+
+    /* 右側直式索引耳標（像實體萬用手冊） */
+    .side-index-tabs {
+      width: 34px;
+      background: #f5dfca;
+      border-left: 1px solid #e2c4a8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 2px;
+      flex-shrink: 0;
+    }
+    .side-tab {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      padding: 8px 3px;
+      border-radius: 0 8px 8px 0;
+      border: 1px solid rgba(0,0,0,0.12);
+      border-left: none;
+      font-size: 0.68rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #4a3424;
+      background: #fff4e8;
+      text-align: center;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+    .side-tab.active {
+      background: #d35400;
+      color: #fff;
+      box-shadow: 2px 2px 4px rgba(0,0,0,0.12);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .sub-cat-bar { display: flex; gap: 5px; margin-bottom: 8px; overflow-x: auto; padding-bottom: 4px; align-items: center; }
+    .sub-cat-btn { padding: 3px 8px; border: 1px solid #f39c12; background: #fff; border-radius: 12px; font-size: 0.72rem; color: #e67e22; cursor: pointer; flex-shrink: 0; }
+    .sub-cat-btn.active { background: #f39c12; color: #fff; }
+    .add-cat-btn { padding: 3px 8px; border: 1px dashed #27ae60; background: #e8f8f5; border-radius: 12px; font-size: 0.72rem; color: #27ae60; cursor: pointer; flex-shrink: 0; font-weight: bold; }
+
+    .sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 118px; overflow-y: auto; }
+    .sticker-card {
+      border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 4px 2px; text-align: center;
+      cursor: pointer; font-size: 0.72rem; font-weight: 600; color: #2c3e50; position: relative;
+      min-height: 46px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+
+    .schedule-section-title { font-size: 0.78rem; font-weight: bold; color: #d35400; margin: 8px 0 4px 0; border-left: 3px solid #f39c12; padding-left: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .schedule-card-grid { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .schedule-item-card {
+      border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 6px 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .schedule-left { display: flex; gap: 8px; align-items: flex-start; flex: 1; min-width: 0; }
+    .bujo-status-btn {
+      font-size: 1rem; font-weight: bold; border: 1px solid #bbb; background: rgba(255,255,255,0.92);
+      border-radius: 6px; width: 26px; height: 26px; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .schedule-item-title { font-size: 0.8rem; font-weight: bold; color: #222; }
+    .schedule-item-title.done { text-decoration: line-through; color: #777; }
+    .schedule-item-desc { font-size: 0.68rem; color: #444; margin-top: 2px; }
+    .company-badge-tag { display: inline-block; font-size: 0.64rem; color: #8e44ad; font-weight: bold; background: #f5eef8; padding: 1px 6px; border-radius: 4px; border: 1px solid #d7bde2; }
+    .map-link-btn { display: inline-block; margin-top: 2px; font-size: 0.64rem; color: #2980b9; font-weight: bold; text-decoration: none; background: rgba(255,255,255,0.9); padding: 1px 5px; border-radius: 4px; border: 1px solid #a3d8f4; }
+    .media-badge { font-size: 0.62rem; background: rgba(255,255,255,0.9); padding: 1px 4px; border-radius: 4px; border: 1px solid #ddd; margin-right: 4px; }
+    .schedule-action-btns { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+    .action-btn { border: 1px solid #ddd; background: rgba(255,255,255,0.92); padding: 3px 6px; border-radius: 4px; font-size: 0.64rem; cursor: pointer; font-weight: bold; }
+    .action-btn.delete { color: #e74c3c; }
+
+    /* 收支記帳區塊 */
+    .finance-summary-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
+    }
+    .fin-stat {
+      padding: 6px 8px; border-radius: 8px; text-align: center; font-size: 0.72rem; border: 1px solid #e0d0c0;
+    }
+    .fin-stat strong { display: block; font-size: 0.9rem; margin-top: 2px; }
+    .fin-stat.inc { background: #e8f8f5; color: #1e8449; border-color: #a3e4d7; }
+    .fin-stat.exp { background: #fdedec; color: #c0392b; border-color: #f5b7b1; }
+    .fin-stat.net { background: #fff5e6; color: #b84400; border-color: #f5cba7; }
+
+    .fin-form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;
+      background: #fffaf5; padding: 8px; border-radius: 10px; border: 1px solid #ead5c2;
+    }
+    .fin-form-grid input, .fin-form-grid select { padding: 5px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.74rem; width: 100%; }
+    .fin-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 4px; background: #fff;
+      font-size: 0.75rem;
+    }
+    .fin-amt.inc { color: #1e8449; font-weight: bold; }
+    .fin-amt.exp { color: #c0392b; font-weight: bold; }
+
+    /* Emoji 快捷選擇盤 */
+    .emoji-picker-grid {
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; background: #fffaf5;
+      border: 1px solid #ead5c2; border-radius: 8px; max-height: 110px; overflow-y: auto; margin-top: 4px;
+    }
+    .emoji-chip {
+      font-size: 1.15rem; padding: 2px 5px; border-radius: 6px; cursor: pointer;
+      border: 1px solid transparent; background: #fff;
+    }
+    .emoji-chip:hover { background: #ffe4cc; border-color: #f39c12; }
+
+    /* 同步與備份卡片 */
+    .sync-card { border: 1px solid #e0d0c0; background: #fffcf8; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+    .sync-card h4 { margin: 0 0 4px 0; color: #d35400; font-size: 0.82rem; }
+    .sync-card p { margin: 0 0 6px 0; font-size: 0.7rem; color: #555; line-height: 1.35; }
+    .sync-btn { background: #e67e22; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: bold; cursor: pointer; width: 100%; margin-top: 4px; }
+    .sync-btn.import { background: #27ae60; }
+    .sync-btn.ics { background: #2980b9; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 1000;
+    }
+    .modal-card { background: #fff; padding: 16px; border-radius: 16px; width: 340px; max-height: 90vh; overflow-y: auto; }
+    .modal-title { font-size: 0.95rem; font-weight: bold; color: #d35400; margin-bottom: 8px; }
+    .form-group { margin-bottom: 6px; display: flex; flex-direction: column; gap: 2px; }
+    .form-group label { font-size: 0.72rem; font-weight: bold; color: #555; }
+    .form-group input, .form-group select, .form-group textarea { padding: 5px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.75rem; }
+    .media-upload-box { border: 1px dashed #d35400; background: #fffaf5; border-radius: 8px; padding: 6px; margin-top: 4px; }
+    .media-preview-grid { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+    .thumb-img { width: 42px; height: 42px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; }
+    .record-btn { background: #e74c3c; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; cursor: pointer; }
+    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .modal-btns button { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.75rem; font-weight: bold; }
+    .btn-cancel { background: #eee; color: #666; }
+    .btn-save { background: #f39c12; color: #fff; }
+    .file-input-hidden { display: none; }
+
+    /* 工地進度標籤與去過次數徽章 */
+    .stage-badge-tag {
+      display: inline-block; font-size: 0.64rem; color: #fff; font-weight: bold;
+      padding: 1px 6px; border-radius: 4px; margin-left: 2px;
+    }
+    .visit-count-tag {
+      display: inline-block; font-size: 0.62rem; color: #b84400; font-weight: bold;
+      background: #ffe4cc; padding: 1px 6px; border-radius: 10px; border: 1px solid #f0b27a;
+      margin-left: 2px;
+    }
+    .stage-metric-tag {
+      display: inline-block; font-size: 0.64rem; color: #1e8449; font-weight: bold;
+      background: #e8f8f5; padding: 1px 6px; border-radius: 4px; border: 1px solid #a3e4d7;
+      margin-left: 2px;
+    }
+    .stage-quick-pills {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px;
+    }
+    .stage-pill-btn {
+      font-size: 0.68rem; padding: 2px 7px; border-radius: 10px; border: 1px solid #ccc;
+      background: #fff; cursor: pointer; font-weight: bold; color: #444;
+    }
+    .stage-pill-btn.active {
+      border-color: #d35400; background: #d35400; color: #fff;
+    }
+
+
+    .fin-cat-chips { display:flex; flex-wrap:wrap; gap:4px; grid-column: span 2; margin: 2px 0; }
+    .fin-cat-chip {
+      padding: 2px 8px; border-radius: 12px; border: 1px solid #d7b79c; background: #fff;
+      font-size: 0.7rem; color: #5c3a21; cursor: pointer; font-weight: bold;
+    }
+    .fin-cat-chip.active { background: #16a085; color: #fff; border-color: #16a085; }
+    .fin-cat-chip.add { border-style: dashed; border-color: #27ae60; color: #27ae60; background: #e8f8f5; }
+    .fin-analysis-box {
+      background: #fffcf8; border: 1px solid #e0d0c0; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 8px;
+    }
+    .fin-bar-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 5px; font-size: 0.72rem; }
+    .fin-bar-head { display: flex; justify-content: space-between; color: #333; }
+    .fin-bar-track { width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+    .fin-bar-fill { height: 100%; background: #e67e22; border-radius: 4px; }
+    .fin-bar-fill.inc { background: #16a085; }
+  </style>
+</head>
+<body>
+
+<div class="notebook-shell">
+  <!-- 頂部：標題 + 年份下拉 + 今天 -->
+  <div class="header">
+    <div class="brand-title">📒 Q-IO 萬用手冊 <span style="font-size:0.72rem; background:#d35400; color:#fff; padding:1px 6px; border-radius:10px;">v73</span></div>
+    <div class="header-controls">
+      <select id="year-select" class="year-select" onchange="jumpToYear(this.value)"></select>
+      <button class="pill-btn" onclick="jumpToToday()">📅 今天</button>
+    </div>
+  </div>
+
+  <!-- 1月~12月 活頁索引貼紙列（點一下直接跳） -->
+  <div class="month-tabs-strip" id="month-tabs-strip"></div>
+
+  <!-- 月 / 週 / 日 檢視切換列 + 指定日期直達 -->
+  <div class="view-switcher-bar">
+    <div class="view-group">
+      <button class="view-btn active" id="view-btn-month" onclick="switchView('month')">🗓️ 月曆</button>
+      <button class="view-btn" id="view-btn-week" onclick="switchView('week')">📋 週記</button>
+      <button class="view-btn" id="view-btn-day" onclick="switchView('day')">✏️ 日誌</button>
+    </div>
+    <div class="quick-date-jump">
+      <span>跳至：</span>
+      <input type="date" id="quick-date-input" onchange="jumpToExactDate(this.value)">
+    </div>
+  </div>
+
+  <!-- 主體工作區 + 右側固定索引耳標 -->
+  <div class="workspace-row">
+    <div class="main-pane">
+      <!-- 月檢視 -->
+      <div class="calendar-grid" id="calendar-grid">
+        <div class="week-header">一</div><div class="week-header">二</div><div class="week-header">三</div>
+        <div class="week-header">四</div><div class="week-header">五</div><div class="week-header sat">六</div><div class="week-header sun">日</div>
+      </div>
+
+      <!-- 週檢視 -->
+      <div class="week-view-container" id="week-view-container"></div>
+
+      <!-- 日檢視（子彈筆記快記） -->
+      <div class="day-view-container" id="day-view-container">
+        <div class="day-view-header">
+          <div class="day-view-title" id="day-view-title">2026年12月20日</div>
+          <div style="display:flex; gap:4px;">
+            <button class="pill-btn" onclick="stepSelectedDay(-1)">◀ 前一天</button>
+            <button class="pill-btn" onclick="stepSelectedDay(1)">後一天 ▶</button>
+          </div>
+        </div>
+        <div class="bujo-quick-add">
+          <select id="bujo-quick-symbol">
+            <option value="•">• 待辦</option>
+            <option value="○">○ 活動</option>
+            <option value="—">— 筆記</option>
+          </select>
+          <input type="text" id="bujo-quick-text" placeholder="快速記一筆（工地/讀書/日常）..." style="flex:1;" onkeydown="if(event.key==='Enter') quickAddBujo()">
+          <button class="pill-btn active" onclick="quickAddBujo()">＋新增</button>
+        </div>
+      </div>
+
+      <!-- 下方活頁功能區 -->
+      <div class="bottom-sheet">
+        <!-- 日程與貼紙 -->
+        <div id="tab-main" class="tab-content active">
+          <div class="sub-cat-bar" id="sub-cat-bar"></div>
+          <div class="sticker-grid" id="sticker-grid"></div>
+          <div class="schedule-section-title">
+            <span id="selected-date-title">已安排的日程：</span>
+            <span id="day-money-summary-badge" style="font-size:0.72rem; cursor:pointer; color:#16a085;" onclick="openFinanceTab()"></span>
+          </div>
+          <div class="schedule-card-grid" id="schedule-list"></div>
+        </div>
+
+        <!-- 收支記帳 -->
+        <div id="tab-finance" class="tab-content">
+          <div class="finance-summary-bar">
+            <div class="fin-stat inc">本月收入<strong id="fin-month-inc">$0</strong></div>
+            <div class="fin-stat exp">本月支出<strong id="fin-month-exp">$0</strong></div>
+            <div class="fin-stat net">本月結餘<strong id="fin-month-net">$0</strong></div>
+          </div>
+          <div class="fin-form-grid">
+            <select id="fin-type" onchange="renderFinCategoryChips()">
+              <option value="exp">➖ 支出</option>
+              <option value="inc">➕ 收入</option>
+            </select>
+            <input type="number" id="fin-amount" placeholder="金額 (例：350)" min="0" inputmode="numeric">
+            <div class="fin-cat-chips" id="fin-cat-chips"></div>
+            <input type="text" id="fin-category" placeholder="直接點上方常用項，或手動輸入特別類別" value="工地餐飲">
+            <input type="text" id="fin-note" placeholder="備註說明">
+            <button class="sync-btn" style="grid-column: span 2; margin-top:2px; background:#16a085;" onclick="addFinanceRecord()">＋ 記到這一天 (<span id="fin-target-date-label"></span>)</button>
+          </div>
+
+          <div class="fin-analysis-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px; flex-wrap:wrap;">
+              <strong style="font-size:0.76rem; color:#b84400;">📊 花費與收入分析排行</strong>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="pill-btn active" id="fin-scope-year" onclick="setFinAnalysisScope('year')">今年</button>
+                <button type="button" class="pill-btn" id="fin-scope-month" onclick="setFinAnalysisScope('month')">本月</button>
+                <button type="button" class="pill-btn" style="border-color:#2980b9; color:#2980b9;" onclick="exportFinanceCSV()">📥 匯出CSV</button>
+              </div>
+            </div>
+            <div id="fin-analysis-bars" style="max-height:130px; overflow-y:auto;"></div>
+          </div>
+
+          <div class="schedule-section-title">
+            <span id="fin-list-title">當日收支明細</span>
+            <span style="font-size:0.7rem; color:#666;">點選月曆日期即可切換查看明細</span>
+          </div>
+          <div id="finance-list" style="max-height:160px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- 石材公司查詢 -->
+        <div id="tab-company" class="tab-content">
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+            <select id="company-query-select" onchange="renderCompanyTab()" style="flex:1; padding:5px; border-radius:6px; border:1px solid #e67e22;">
+              <option value="__ALL__">-- 全部石材公司總覽 --</option>
+            </select>
+            <button class="add-cat-btn" onclick="manageCompaniesPrompt()">+ 管理公司</button>
+          </div>
+          <div id="company-query-results" style="max-height:260px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- 貼圖 DIY（內建 Emoji 點選盤） -->
+        <div id="tab-editor" class="tab-content">
+          <div style="font-size:0.76rem; color:#555; margin-bottom:6px;">點下方圖示直接填入，也可以用手機／電腦鍵盤輸入任何 Emoji。</div>
+          <div class="form-group">
+            <label>貼紙圖示 (Emoji)</label>
+            <input type="text" id="diy-icon" value="📌" style="font-size:1.1rem;">
+            <div class="emoji-picker-grid" id="emoji-picker-grid"></div>
+          </div>
+          <div class="form-group"><label>貼紙文字</label><input type="text" id="diy-name" placeholder="如：創基丈量 / 土地法規"></div>
+          <div class="form-group"><label>底色</label><input type="color" id="diy-color" value="#ffe5d9"></div>
+          <div class="form-group"><label>所屬分類</label><select id="diy-category-select"></select></div>
+          <button class="sync-btn" onclick="saveQuickCustomSticker()">✨ 新增到貼紙欄</button>
+        </div>
+
+        <!-- 同步備份 / .ics -->
+        <div id="tab-sync" class="tab-content">
+          <div class="sync-card">
+            <h4>📅 匯出跨平台 .ics 行事曆（Google / Apple 日曆）</h4>
+            <p>將目前所有行程轉成標準 RFC 5545 `.ics` 檔（含 UID 與 CRLF 換行），匯入手機日曆即可跨裝置提醒；照片、錄音與收支明細保留在本手冊。</p>
+            <button class="sync-btn ics" onclick="exportToICS()">📥 下載 .ics 行事曆檔</button>
+          </div>
+          <div class="sync-card">
+            <h4>💾 跨裝置 JSON 智慧合併備份（含照片/錄音/收支）</h4>
+            <p id="storage-diagnostic-text" style="color:#1e8449; font-weight:bold;"></p>
+            <button class="sync-btn" onclick="exportDataToFile()">📥 下載 JSON 完整備份</button>
+            <button class="sync-btn import" onclick="document.getElementById('import-file-input').click()">📤 智慧合併匯入 JSON</button>
+            <input type="file" id="import-file-input" class="file-input-hidden" onchange="importDataFromFile(event)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側固定活頁索引耳標 -->
+    <div class="side-index-tabs">
+      <div class="side-tab active" data-tab="main" onclick="switchSideTab('main', this)">日程</div>
+      <div class="side-tab" data-tab="finance" onclick="switchSideTab('finance', this); renderFinanceTab();">收支</div>
+      <div class="side-tab" data-tab="company" onclick="switchSideTab('company', this); renderCompanyTab();">石材</div>
+      <div class="side-tab" data-tab="editor" onclick="switchSideTab('editor', this)">貼紙</div>
+      <div class="side-tab" data-tab="sync" onclick="switchSideTab('sync', this); updateStorageDiagnostic();">備份</div>
+    </div>
+  </div>
+</div>
+
+<!-- 編輯行程彈窗 -->
+<div class="modal-overlay" id="schedule-modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modal-header-title">編輯日程 / 子彈筆記</div>
+    <input type="hidden" id="edit-item-id">
+    <div class="form-group">
+      <label>子彈筆記狀態</label>
+      <select id="form-bujo-status">
+        <option value="•">• 待辦</option>
+        <option value="×">× 已完成</option>
+        <option value=">">&gt; 順延</option>
+        <option value="○">○ 活動/行程</option>
+        <option value="—">— 筆記/紀錄</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>🏢 所屬石材公司 (選填)</label>
+      <input type="text" id="form-company" list="company-datalist" placeholder="輸入或選擇石材公司...">
+      <datalist id="company-datalist"></datalist>
+    </div>
+    <div class="form-group" id="multiday-scope-box" style="display:none; background:#fff3e0; border:1px solid #f0b27a; border-radius:8px; padding:6px;">
+      <label style="color:#b84400;">📅 跨日行程套用範圍（<span id="multiday-scope-date"></span>）</label>
+      <div style="display:flex; gap:10px; font-size:0.74rem; margin-top:2px;">
+        <label style="font-weight:normal; display:flex; align-items:center; gap:3px; cursor:pointer;">
+          <input type="radio" name="multiday-scope" value="single" checked> 只改這一天（保留其他天原本的進度）
+        </label>
+        <label style="font-weight:normal; display:flex; align-items:center; gap:3px; cursor:pointer;">
+          <input type="radio" name="multiday-scope" value="all"> 套用全部跨日
+        </label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>🏷️ 工地進度貼紙標 (可點選或留空)</label>
+      <input type="hidden" id="form-stage">
+      <div class="stage-quick-pills" id="stage-quick-pills">
+        <button type="button" class="stage-pill-btn" data-stage="" onclick="selectStagePill(this)">無</button>
+        <button type="button" class="stage-pill-btn" data-stage="看場" onclick="selectStagePill(this)">👀 看場</button>
+        <button type="button" class="stage-pill-btn" data-stage="進場" onclick="selectStagePill(this)">🚚 進場</button>
+        <button type="button" class="stage-pill-btn" data-stage="放樣" onclick="selectStagePill(this)">📐 放樣</button>
+        <button type="button" class="stage-pill-btn" data-stage="量圖" onclick="selectStagePill(this)">📏 量圖</button>
+        <button type="button" class="stage-pill-btn" data-stage="出圖" onclick="selectStagePill(this)">🖥️ 出圖</button>
+        <button type="button" class="stage-pill-btn" data-stage="算數量" onclick="selectStagePill(this)">🧮 算數量</button>
+        <button type="button" class="stage-pill-btn" data-stage="請款" onclick="selectStagePill(this)">💰 請款</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>📊 工地數據／才數／金額（選填，如：125.5才 / $85,000）</label>
+      <input type="text" id="form-stage-metric" placeholder="輸入數字、才數或金額，方便在石材總覽一查就知道...">
+    </div>
+    <div class="form-group"><label>名稱</label><input type="text" id="form-title"></div>
+    <div class="form-group"><label>時間 (選填)</label><input type="time" id="form-time"></div>
+    <div class="form-group"><label>地點 / Google 地圖連結</label><input type="text" id="form-location"></div>
+    <div class="media-upload-box">
+      <label style="font-size:0.72rem; font-weight:bold; color:#d35400;">📷 工地照片 / 🎙️ 錄音備忘</label>
+      <div style="display:flex; gap:6px; margin-top:4px;">
+        <label class="action-btn" style="background:#e8f8f5; color:#27ae60; border-color:#27ae60;">
+          📷 上傳照片
+          <input type="file" accept="image/*" multiple class="file-input-hidden" onchange="handleSitePhotosUpload(event)">
+        </label>
+        <button type="button" class="record-btn" id="record-audio-btn" onclick="toggleAudioRecording()">🎙️ 錄音</button>
+      </div>
+      <div class="media-preview-grid" id="media-preview-container"></div>
+    </div>
+    <div class="form-group"><label>起始日期</label><input type="date" id="form-start-date" onchange="onStartDateChange()"></div>
+    <div class="form-group"><label>結束日期</label><input type="date" id="form-end-date" onchange="onEndDateChange()"></div>
+    <div class="form-group"><label>備註</label><textarea id="form-desc"></textarea></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeScheduleModal()">取消</button>
+      <button class="btn-save" onclick="saveScheduleFromModal()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const now = new Date();
+  let currentYear = now.getFullYear();
+  let currentMonth = now.getMonth();
+  let selectedDay = now.getDate();
+  let currentView = 'month';
+  let currentCategory = 'all';
+  let currentModalPhotos = [];
+  let currentModalAudios = [];
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+  let db = null;
+
+  const bujoCycle = ['•', '×', '>', '○', '—'];
+  const stageColors = {
+    '看場': '#3498db',
+    '進場': '#16a085',
+    '放樣': '#8e44ad',
+    '量圖': '#2980b9',
+    '出圖': '#d35400',
+    '算數量': '#27ae60',
+    '請款': '#c0392b'
+  };
+
+
+  function getActiveDateStr() {
+    return formatDateStr(currentYear, currentMonth, selectedDay);
+  }
+  function isMultiDayNote(n) {
+    return !!(n && n.startDate && n.endDate && n.endDate > n.startDate);
+  }
+  function getEffectiveStage(n, dateStr) {
+    if (n && n.dailyOverrides && dateStr && n.dailyOverrides[dateStr] && n.dailyOverrides[dateStr].stage !== undefined) {
+      return n.dailyOverrides[dateStr].stage;
+    }
+    return n ? (n.stage || '') : '';
+  }
+  function getEffectiveMetric(n, dateStr) {
+    if (n && n.dailyOverrides && dateStr && n.dailyOverrides[dateStr] && n.dailyOverrides[dateStr].stageMetric !== undefined) {
+      return n.dailyOverrides[dateStr].stageMetric;
+    }
+    return n ? (n.stageMetric || '') : '';
+  }
+  function getEffectiveDesc(n, dateStr) {
+    if (n && n.dailyOverrides && dateStr && n.dailyOverrides[dateStr] && n.dailyOverrides[dateStr].desc !== undefined) {
+      return n.dailyOverrides[dateStr].desc;
+    }
+    return n ? (n.desc || '') : '';
+  }
+
+  function getNoteDayCount(note) {
+    if (!note || !note.startDate) return 0;
+    const s = new Date(note.startDate + 'T00:00:00');
+    const e = new Date((note.endDate || note.startDate) + 'T00:00:00');
+    if (isNaN(s) || isNaN(e) || e < s) return 1;
+    return Math.floor((e - s) / 86400000) + 1;
+  }
+
+  function getSiteVisitInfo(note, activeDateStr) {
+    const keyTitle = (note.title || '').trim();
+    if (!keyTitle) return null;
+    const keyCompany = (note.company || '').trim();
+    const sameSite = dayNotesDatabase
+      .filter(x => (x.title || '').trim() === keyTitle && (x.company || '').trim() === keyCompany)
+      .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+
+    // 展開所有天數，確保多日行程（如 9/12~9/14）算成 3 天/3 次
+    let totalDays = 0;
+    let curIndex = 0;
+    const targetDate = activeDateStr || note.startDate || '';
+    const allDates = [];
+    sameSite.forEach(x => {
+      const s = new Date((x.startDate || '') + 'T00:00:00');
+      const e = new Date((x.endDate || x.startDate || '') + 'T00:00:00');
+      if (isNaN(s) || isNaN(e) || e < s) {
+        allDates.push({ id: x.id, date: x.startDate || '' });
+        totalDays += 1;
+      } else {
+        for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+          const ds = formatDateStr(d.getFullYear(), d.getMonth(), d.getDate());
+          allDates.push({ id: x.id, date: ds });
+          totalDays += 1;
+        }
+      }
+    });
+    allDates.sort((a, b) => a.date.localeCompare(b.date));
+    const exactIdx = allDates.findIndex(item => item.id === note.id && item.date === targetDate);
+    if (exactIdx >= 0) curIndex = exactIdx + 1;
+    else {
+      const fallbackIdx = allDates.findIndex(item => item.id === note.id);
+      curIndex = fallbackIdx >= 0 ? fallbackIdx + 1 : 1;
+    }
+
+    if (totalDays <= 1 && !keyCompany) return null;
+    return { index: curIndex, total: totalDays };
+  }
+
+  function selectStagePill(btn) {
+    document.querySelectorAll('#stage-quick-pills .stage-pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('form-stage').value = btn.getAttribute('data-stage') || '';
+  }
+
+
+  const quickEmojis = [
+    '📌','📍','📅','🕒','✅','⚠️','🔥','⭐','💡','📝','📖','📘','🎓','⚖️','🎯','🧾',
+    '🏗️','🔧','📐','📏','🧱','🪜','🚚','👷','🏢','🏠','💰','💵','💳','📊','📈','🧮',
+    '☕','🍱','🥤','🛒','🚗','🛵','⛽','💊','🩺','🌿','🦜','🎉','🎂','✈️','💻','🎙️'
+  ];
+
+  const defaultCategories = [
+    { id: 'stone_company', name: '石材公司' },
+    { id: 'work', name: '工地案場' },
+    { id: 'study_me', name: '我的空大/代書' },
+    { id: 'study_daughter', name: '女兒的空大' },
+    { id: 'holiday', name: '國定連假' },
+    { id: 'life', name: '日常' }
+  ];
+
+  const defaultCompanies = ['台灣大程', '蔚山', '創基', '明磊', '銘翔', '中釉'];
+
+  const defaultStickers = [
+    { id: 't_work1', icon: '🔧', name: '工地丈量', cat: 'work', bgStyle: 'background:#d8f3dc;' },
+    { id: 't_work2', icon: '📐', name: '現場拉尺', cat: 'work', bgStyle: 'background:#d4e8ff;' },
+    { id: 't_st_view', icon: '👀', name: '看場', cat: 'work', stage: '看場', bgStyle: 'background:#d6eaf8;' },
+    { id: 't_st_in', icon: '🚚', name: '進場', cat: 'work', stage: '進場', bgStyle: 'background:#d1f2eb;' },
+    { id: 't_st_lay', icon: '📐', name: '放樣', cat: 'work', stage: '放樣', bgStyle: 'background:#ebdef0;' },
+    { id: 't_st_meas', icon: '📏', name: '量圖', cat: 'work', stage: '量圖', bgStyle: 'background:#d4e6f1;' },
+    { id: 't_st_draw', icon: '🖥️', name: '出圖', cat: 'work', stage: '出圖', bgStyle: 'background:#fdebd0;' },
+    { id: 't_st_calc', icon: '🧮', name: '算數量', cat: 'work', stage: '算數量', bgStyle: 'background:#d4efdf;' },
+    { id: 't_st_bill', icon: '💰', name: '請款', cat: 'work', stage: '請款', bgStyle: 'background:#fadbd8;' },
+    { id: 't_st1', icon: '📘', name: 'Day1建骨架', cat: 'study_me', bgStyle: 'background:#e0d4f7;' },
+    { id: 't_st2', icon: '🧠', name: 'Day2蓋書抓漏', cat: 'study_me', bgStyle: 'background:#fff5ba;' },
+    { id: 't_st3', icon: '📝', name: 'Day3濃縮', cat: 'study_me', bgStyle: 'background:#ffd6e0;' },
+    { id: 't_life', icon: '☕', name: '日常紀錄', cat: 'life', bgStyle: 'background:#ffe5d9;' }
+  ];
+
+  // 預設排程：空大115下共同行事曆 + 我的行程(4科11學分) + 女兒行程(5科15學分) + 2027地政士
+  const presetEvents = [
+    // 地政士國考
+    { id: 'e_exam_reg', icon: '🧾', bujoStatus: '○', title: '地政士報名', startDate: '2027-02-23', endDate: '2027-03-04', bgStyle: 'background:#fff5ba;', desc: '2027 地政士國考報名期間' },
+    { id: 'e_exam', icon: '🎯', bujoStatus: '○', title: '地政士國考', startDate: '2027-06-05', endDate: '2027-06-07', bgStyle: 'background:#ffd6e0;', desc: '2027 地政士（代書）國家考試' },
+
+    // 一、空大 115下 共同行事曆（一般生版）
+    { id: 'nou_c01', icon: '📺', bujoStatus: '○', title: '空大115下開播', startDate: '2027-02-15', endDate: '2027-02-15', bgStyle: 'background:#d4e8ff;', desc: '115下學期課程開播日' },
+    { id: 'nou_c02', icon: '💻', bujoStatus: '○', title: '抵免撤銷/減修登錄', startDate: '2027-02-15', endDate: '2027-02-20', bgStyle: 'background:#e8f8f5;', desc: '115下網路申請學分抵免撤銷、網路登錄學分減修及採認資料' },
+    { id: 'nou_c03', icon: '🏫', bujoStatus: '○', title: '現場申請減修', startDate: '2027-02-18', endDate: '2027-02-20', bgStyle: 'background:#e8f8f5;', desc: '115下現場申請學分減修' },
+    { id: 'nou_c04', icon: '🎉', bujoStatus: '○', title: '全校開學典禮', time: '09:00', startDate: '2027-03-06', endDate: '2027-03-06', bgStyle: 'background:#fff5ba;', desc: '115下全校性開學典禮（上午9時起）' },
+    { id: 'nou_c05', icon: '🎓', bujoStatus: '○', title: '115下畢業申請', startDate: '2027-03-11', endDate: '2027-03-13', bgStyle: 'background:#e0d4f7;', desc: '115下學期畢業申請' },
+    { id: 'nou_c06', icon: '📝', bujoStatus: '○', title: '空大期中考', startDate: '2027-04-17', endDate: '2027-04-18', bgStyle: 'background:#ffd6e0;', desc: '115下學期期中考（週六、週日）' },
+    { id: 'nou_c07', icon: '📝', bujoStatus: '○', title: '期中考補考', startDate: '2027-04-24', endDate: '2027-04-25', bgStyle: 'background:#ffe0cc;', desc: '115下學期期中考補考（週六、週日）' },
+    { id: 'nou_c08', icon: '🛒', bujoStatus: '○', title: '116暑選課', startDate: '2027-05-01', endDate: '2027-05-20', bgStyle: 'background:#d4f7dc;', desc: '116暑選課期間（05/20截止）' },
+    { id: 'nou_c09', icon: '🎓', bujoStatus: '○', title: '空大期末考', startDate: '2027-06-19', endDate: '2027-06-20', bgStyle: 'background:#d4e8ff;', desc: '115下學期期末考（週六、週日）' },
+    { id: 'nou_c10', icon: '📝', bujoStatus: '○', title: '期末考補考', startDate: '2027-06-26', endDate: '2027-06-27', bgStyle: 'background:#ffe0cc;', desc: '115下學期期末考補考（週六、週日）' },
+    { id: 'nou_c11', icon: '🏁', bujoStatus: '○', title: '115下學期結束', startDate: '2027-07-31', endDate: '2027-07-31', bgStyle: 'background:#f5eef8;', desc: '115下學期結束（週六）' },
+
+    // 二、夜間視訊面授 - 035 刑法分則 (我+女兒)
+    { id: 'cls_035_1', icon: '⚖️', bujoStatus: '○', time: '18:30', title: '刑法分則視訊(我/女)', startDate: '2027-02-22', endDate: '2027-02-22', bgStyle: 'background:#e0d4f7;', desc: '035 刑法分則（3學分）夜間視訊' },
+    { id: 'cls_035_2', icon: '⚖️', bujoStatus: '○', time: '18:30', title: '刑法分則視訊(我/女)', startDate: '2027-03-22', endDate: '2027-03-22', bgStyle: 'background:#e0d4f7;', desc: '035 刑法分則（3學分）夜間視訊' },
+    { id: 'cls_035_3', icon: '⚖️', bujoStatus: '○', time: '18:30', title: '刑法分則視訊(我/女)', startDate: '2027-04-26', endDate: '2027-04-26', bgStyle: 'background:#e0d4f7;', desc: '035 刑法分則（3學分）夜間視訊' },
+    { id: 'cls_035_4', icon: '⚖️', bujoStatus: '○', time: '18:30', title: '刑法分則視訊(我/女)', startDate: '2027-05-24', endDate: '2027-05-24', bgStyle: 'background:#e0d4f7;', desc: '035 刑法分則（3學分）夜間視訊' },
+
+    // 039 行政法 (我+女兒)
+    { id: 'cls_039_1', icon: '📘', bujoStatus: '○', time: '18:30', title: '行政法視訊(我/女)', startDate: '2027-02-23', endDate: '2027-02-23', bgStyle: 'background:#d4e8ff;', desc: '039 行政法（3學分）夜間視訊' },
+    { id: 'cls_039_2', icon: '📘', bujoStatus: '○', time: '18:30', title: '行政法視訊(我/女)', startDate: '2027-03-23', endDate: '2027-03-23', bgStyle: 'background:#d4e8ff;', desc: '039 行政法（3學分）夜間視訊' },
+    { id: 'cls_039_3', icon: '📘', bujoStatus: '○', time: '18:30', title: '行政法視訊(我/女)', startDate: '2027-04-27', endDate: '2027-04-27', bgStyle: 'background:#d4e8ff;', desc: '039 行政法（3學分）夜間視訊' },
+    { id: 'cls_039_4', icon: '📘', bujoStatus: '○', time: '18:30', title: '行政法視訊(我/女)', startDate: '2027-05-25', endDate: '2027-05-25', bgStyle: 'background:#d4e8ff;', desc: '039 行政法（3學分）夜間視訊' },
+
+    // 053 公平交易法 (我)
+    { id: 'cls_053_1', icon: '📗', bujoStatus: '○', time: '18:30', title: '公平交易法視訊(我)', startDate: '2027-03-08', endDate: '2027-03-08', bgStyle: 'background:#d4f7dc;', desc: '053 公平交易法（2學分）夜間視訊' },
+    { id: 'cls_053_2', icon: '📗', bujoStatus: '○', time: '18:30', title: '公平交易法視訊(我)', startDate: '2027-03-29', endDate: '2027-03-29', bgStyle: 'background:#d4f7dc;', desc: '053 公平交易法（2學分）夜間視訊' },
+    { id: 'cls_053_3', icon: '📗', bujoStatus: '○', time: '18:30', title: '公平交易法視訊(我)', startDate: '2027-05-03', endDate: '2027-05-03', bgStyle: 'background:#d4f7dc;', desc: '053 公平交易法（2學分）夜間視訊' },
+    { id: 'cls_053_4', icon: '📗', bujoStatus: '○', time: '18:30', title: '公平交易法視訊(我)', startDate: '2027-06-07', endDate: '2027-06-07', bgStyle: 'background:#d4f7dc;', desc: '053 公平交易法（2學分）夜間視訊' },
+
+    // 043 民法財產法篇 (我+女兒)
+    { id: 'cls_043_1', icon: '📙', bujoStatus: '○', time: '18:30', title: '民法視訊(我/女)', startDate: '2027-03-02', endDate: '2027-03-02', bgStyle: 'background:#ffe5d9;', desc: '043 民法（財產法篇：總則、債、物權）（3學分）夜間視訊' },
+    { id: 'cls_043_2', icon: '📙', bujoStatus: '○', time: '18:30', title: '民法視訊(我/女)', startDate: '2027-03-30', endDate: '2027-03-30', bgStyle: 'background:#ffe5d9;', desc: '043 民法（財產法篇：總則、債、物權）（3學分）夜間視訊' },
+    { id: 'cls_043_3', icon: '📙', bujoStatus: '○', time: '18:30', title: '民法視訊(我/女)', startDate: '2027-05-04', endDate: '2027-05-04', bgStyle: 'background:#ffe5d9;', desc: '043 民法（財產法篇：總則、債、物權）（3學分）夜間視訊' },
+    { id: 'cls_043_4', icon: '📙', bujoStatus: '○', time: '18:30', title: '民法視訊(我/女)', startDate: '2027-06-08', endDate: '2027-06-08', bgStyle: 'background:#ffe5d9;', desc: '043 民法（財產法篇：總則、債、物權）（3學分）夜間視訊' },
+
+    // 三、女兒專屬夜間視訊 - 074 行政學(下) & 064 不動產經濟學
+    { id: 'cls_074_1', icon: '🏛️', bujoStatus: '○', time: '18:30', title: '行政學(下)視訊(女)', startDate: '2027-02-24', endDate: '2027-02-24', bgStyle: 'background:#ffccd5;', desc: '074 行政學(下)（3學分）女兒夜間視訊' },
+    { id: 'cls_074_2', icon: '🏛️', bujoStatus: '○', time: '18:30', title: '行政學(下)視訊(女)', startDate: '2027-03-24', endDate: '2027-03-24', bgStyle: 'background:#ffccd5;', desc: '074 行政學(下)（3學分）女兒夜間視訊' },
+    { id: 'cls_074_3', icon: '🏛️', bujoStatus: '○', time: '18:30', title: '行政學(下)視訊(女)', startDate: '2027-04-28', endDate: '2027-04-28', bgStyle: 'background:#ffccd5;', desc: '074 行政學(下)（3學分）女兒夜間視訊' },
+    { id: 'cls_074_4', icon: '🏛️', bujoStatus: '○', time: '18:30', title: '行政學(下)視訊(女)', startDate: '2027-05-26', endDate: '2027-05-26', bgStyle: 'background:#ffccd5;', desc: '074 行政學(下)（3學分）女兒夜間視訊' },
+
+    { id: 'cls_064_1', icon: '🏠', bujoStatus: '○', time: '18:30', title: '不動產經濟視訊(女)', startDate: '2027-02-25', endDate: '2027-02-25', bgStyle: 'background:#d4f0f0;', desc: '064 不動產經濟學（3學分）女兒夜間視訊' },
+    { id: 'cls_064_2', icon: '🏠', bujoStatus: '○', time: '18:30', title: '不動產經濟視訊(女)', startDate: '2027-03-25', endDate: '2027-03-25', bgStyle: 'background:#d4f0f0;', desc: '064 不動產經濟學（3學分）女兒夜間視訊' },
+    { id: 'cls_064_3', icon: '🏠', bujoStatus: '○', time: '18:30', title: '不動產經濟視訊(女)', startDate: '2027-04-29', endDate: '2027-04-29', bgStyle: 'background:#d4f0f0;', desc: '064 不動產經濟學（3學分）女兒夜間視訊' },
+    { id: 'cls_064_4', icon: '🏠', bujoStatus: '○', time: '18:30', title: '不動產經濟視訊(女)', startDate: '2027-05-27', endDate: '2027-05-27', bgStyle: 'background:#d4f0f0;', desc: '064 不動產經濟學（3學分）女兒夜間視訊' },
+
+    // 期中考明細（我+女兒）
+    { id: 'ex_m_0417_4', icon: '📝', bujoStatus: '○', title: '期中:刑法分則(我/女)', time: '13:30', startDate: '2027-04-17', endDate: '2027-04-17', bgStyle: 'background:#ffd6e0;', desc: '第四節 13:30–14:40' },
+    { id: 'ex_m_0417_5', icon: '📝', bujoStatus: '○', title: '期中:行政法(我/女)', time: '15:00', startDate: '2027-04-17', endDate: '2027-04-17', bgStyle: 'background:#ffd6e0;', desc: '第五節 15:00–16:10' },
+    { id: 'ex_m_0417_6', icon: '📝', bujoStatus: '○', title: '期中:行政學下(女)', time: '16:30', startDate: '2027-04-17', endDate: '2027-04-17', bgStyle: 'background:#ffe0cc;', desc: '第六節 16:30–17:40' },
+    { id: 'ex_m_0418_1', icon: '📝', bujoStatus: '○', title: '期中:不動產經濟(女)', time: '08:30', startDate: '2027-04-18', endDate: '2027-04-18', bgStyle: 'background:#ffe0cc;', desc: '第一節 08:30–09:40' },
+    { id: 'ex_m_0418_3', icon: '📝', bujoStatus: '○', title: '期中:公平交易法(我)', time: '11:30', startDate: '2027-04-18', endDate: '2027-04-18', bgStyle: 'background:#ffd6e0;', desc: '第三節 11:30–12:40' },
+    { id: 'ex_m_0418_4', icon: '📝', bujoStatus: '○', title: '期中:民法財產法(我/女)', time: '13:30', startDate: '2027-04-18', endDate: '2027-04-18', bgStyle: 'background:#ffd6e0;', desc: '第四節 13:30–14:40' },
+
+    // 期末考明細（我+女兒）
+    { id: 'ex_f_0619_4', icon: '🎓', bujoStatus: '○', title: '期末:刑法分則(我/女)', time: '13:30', startDate: '2027-06-19', endDate: '2027-06-19', bgStyle: 'background:#d4e8ff;', desc: '第四節 13:30–14:40' },
+    { id: 'ex_f_0619_5', icon: '🎓', bujoStatus: '○', title: '期末:行政法(我/女)', time: '15:00', startDate: '2027-06-19', endDate: '2027-06-19', bgStyle: 'background:#d4e8ff;', desc: '第五節 15:00–16:10' },
+    { id: 'ex_f_0619_6', icon: '🎓', bujoStatus: '○', title: '期末:行政學下(女)', time: '16:30', startDate: '2027-06-19', endDate: '2027-06-19', bgStyle: 'background:#e0d4f7;', desc: '第六節 16:30–17:40' },
+    { id: 'ex_f_0620_1', icon: '🎓', bujoStatus: '○', title: '期末:不動產經濟(女)', time: '08:30', startDate: '2027-06-20', endDate: '2027-06-20', bgStyle: 'background:#e0d4f7;', desc: '第一節 08:30–09:40' },
+    { id: 'ex_f_0620_3', icon: '🎓', bujoStatus: '○', title: '期末:公平交易法(我)', time: '11:30', startDate: '2027-06-20', endDate: '2027-06-20', bgStyle: 'background:#d4e8ff;', desc: '第三節 11:30–12:40' },
+    { id: 'ex_f_0620_4', icon: '🎓', bujoStatus: '○', title: '期末:民法財產法(我/女)', time: '13:30', startDate: '2027-06-20', endDate: '2027-06-20', bgStyle: 'background:#d4e8ff;', desc: '第四節 13:30–14:40' }
+  ];
+
+  let categoriesDatabase = JSON.parse(localStorage.getItem('cal_categories')) || defaultCategories;
+  let stickerTemplates = JSON.parse(localStorage.getItem('cal_stickers')) || defaultStickers;
+  let dayNotesDatabase = JSON.parse(localStorage.getItem('cal_notes')) || [];
+  let stoneCompaniesDatabase = JSON.parse(localStorage.getItem('cal_stone_companies')) || [...defaultCompanies];
+  let financeRecords = JSON.parse(localStorage.getItem('cal_finance')) || [];
+  const defaultFinExpCats = ['工地餐飲', '交通油資', '五金工具', '居家日用', '空大/書本', '醫療保健', '毛孩/鸚鵡', '其他支出'];
+  const defaultFinIncCats = ['工地請款', '算數量/放樣', '案件尾款', '其他收入'];
+  let finExpCategories = JSON.parse(localStorage.getItem('cal_fin_exp_cats')) || [...defaultFinExpCats];
+  let finIncCategories = JSON.parse(localStorage.getItem('cal_fin_inc_cats')) || [...defaultFinIncCats];
+  let finAnalysisScope = 'year';
+
+  function autoSave() {
+    localStorage.setItem('cal_categories', JSON.stringify(categoriesDatabase));
+    localStorage.setItem('cal_stickers', JSON.stringify(stickerTemplates));
+    localStorage.setItem('cal_notes', JSON.stringify(dayNotesDatabase));
+    localStorage.setItem('cal_stone_companies', JSON.stringify(stoneCompaniesDatabase));
+    localStorage.setItem('cal_finance', JSON.stringify(financeRecords));
+    localStorage.setItem('cal_fin_exp_cats', JSON.stringify(finExpCategories));
+    localStorage.setItem('cal_fin_inc_cats', JSON.stringify(finIncCategories));
+  }
+
+  function ensurePresets() {
+    presetEvents.forEach(ev => {
+      const existing = dayNotesDatabase.find(n => n.id === ev.id);
+      if (!existing) {
+        dayNotesDatabase.push(ev);
+      } else if (ev.time && !existing.time) {
+        existing.time = ev.time;
+      }
+    });
+    defaultCompanies.forEach(c => {
+      if (!stoneCompaniesDatabase.includes(c)) stoneCompaniesDatabase.push(c);
+    });
+    if (!categoriesDatabase.some(c => c.id === 'study_me')) categoriesDatabase.push({ id: 'study_me', name: '我的空大/代書' });
+    if (!categoriesDatabase.some(c => c.id === 'study_daughter')) categoriesDatabase.push({ id: 'study_daughter', name: '女兒的空大' });
+    autoSave();
+  }
+
+  function initEmojiPicker() {
+    const grid = document.getElementById('emoji-picker-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    quickEmojis.forEach(em => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'emoji-chip';
+      btn.innerText = em;
+      btn.onclick = () => { document.getElementById('diy-icon').value = em; };
+      grid.appendChild(btn);
+    });
+  }
+
+  // IndexedDB
+  function ensureDBReady() {
+    if (db) return Promise.resolve(db);
+    return new Promise(resolve => {
+      const req = indexedDB.open("SiteCalendarMediaDB", 1);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains("media")) d.createObjectStore("media", { keyPath: "id" });
+      };
+      req.onsuccess = e => { db = e.target.result; resolve(db); };
+      req.onerror = () => resolve(null);
+    });
+  }
+  async function saveMediaToDB(obj) {
+    const d = await ensureDBReady(); if (!d) return false;
+    return new Promise(r => {
+      const tx = d.transaction("media", "readwrite");
+      tx.objectStore("media").put(obj);
+      tx.oncomplete = () => r(true); tx.onerror = () => r(false);
+    });
+  }
+  async function getMediaFromDB(id) {
+    const d = await ensureDBReady(); if (!d) return null;
+    return new Promise(r => {
+      const tx = d.transaction("media", "readonly");
+      const req = tx.objectStore("media").get(id);
+      req.onsuccess = () => r(req.result); req.onerror = () => r(null);
+    });
+  }
+  async function getAllMediaFromDB() {
+    const d = await ensureDBReady(); if (!d) return [];
+    return new Promise(r => {
+      const tx = d.transaction("media", "readonly");
+      const req = tx.objectStore("media").getAll();
+      req.onsuccess = () => r(req.result || []); req.onerror = () => r([]);
+    });
+  }
+
+  // 頂部年份與 1~12 月彩色索引貼紙列
+  function initYearAndMonthTabs() {
+    const ySel = document.getElementById('year-select');
+    ySel.innerHTML = '';
+    for (let y = 2025; y <= 2029; y++) {
+      const opt = document.createElement('option');
+      opt.value = y; opt.innerText = `${y} 年`;
+      if (y === currentYear) opt.selected = true;
+      ySel.appendChild(opt);
+    }
+
+    const strip = document.getElementById('month-tabs-strip');
+    strip.innerHTML = '';
+    const tabColors = ['#ffe5d9','#ffd6e0','#fff5ba','#d4f7dc','#d4f0f0','#d4e8ff','#e0d4f7','#ffe0cc','#fefae0','#e8f8f5','#f5eef8','#ffccd5'];
+    for (let m = 0; m < 12; m++) {
+      const tab = document.createElement('div');
+      tab.className = `month-tab ${m === currentMonth ? 'active' : ''}`;
+      if (m !== currentMonth) tab.style.background = tabColors[m];
+      tab.innerText = `${m + 1}月`;
+      tab.onclick = () => jumpToMonth(m);
+      strip.appendChild(tab);
+    }
+  }
+
+  function jumpToYear(y) {
+    currentYear = parseInt(y, 10);
+    selectedDay = Math.min(selectedDay, new Date(currentYear, currentMonth + 1, 0).getDate());
+    renderAll();
+  }
+  function jumpToMonth(m) {
+    currentMonth = m;
+    selectedDay = Math.min(selectedDay, new Date(currentYear, currentMonth + 1, 0).getDate());
+    renderAll();
+  }
+  function jumpToToday() {
+    const t = new Date();
+    currentYear = t.getFullYear(); currentMonth = t.getMonth(); selectedDay = t.getDate();
+    renderAll();
+  }
+  function jumpToExactDate(dateStr) {
+    if (!dateStr) return;
+    const [y, m, d] = dateStr.split('-').map(Number);
+    currentYear = y; currentMonth = m - 1; selectedDay = d;
+    renderAll();
+  }
+  function stepSelectedDay(delta) {
+    const dt = new Date(currentYear, currentMonth, selectedDay + delta);
+    currentYear = dt.getFullYear(); currentMonth = dt.getMonth(); selectedDay = dt.getDate();
+    renderAll();
+  }
+
+  function switchView(view) {
+    currentView = view;
+    ['month', 'week', 'day'].forEach(v => {
+      document.getElementById(`view-btn-${v}`).classList.toggle('active', v === view);
+    });
+    document.getElementById('calendar-grid').style.display = (view === 'month') ? 'grid' : 'none';
+    document.getElementById('week-view-container').style.display = (view === 'week') ? 'flex' : 'none';
+    document.getElementById('day-view-container').style.display = (view === 'day') ? 'block' : 'none';
+    renderAll();
+  }
+
+  function switchSideTab(tabName, el) {
+    document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+  }
+
+  function openFinanceTab() {
+    const btn = document.querySelector('.side-tab[data-tab="finance"]');
+    if (btn) { switchSideTab('finance', btn); renderFinanceTab(); }
+  }
+
+  function formatDateStr(y, m, d) {
+    return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function getDayFinanceNet(dateStr) {
+    const recs = financeRecords.filter(r => r.date === dateStr);
+    if (!recs.length) return null;
+    let inc = 0, exp = 0;
+    recs.forEach(r => {
+      if (r.type === 'inc') inc += Number(r.amount || 0);
+      else exp += Number(r.amount || 0);
+    });
+    return { inc, exp, net: inc - exp, count: recs.length };
+  }
+
+  function formatMoneyShort(num) {
+    const sign = num > 0 ? '+' : (num < 0 ? '-' : '');
+    const abs = Math.abs(num);
+    if (abs >= 10000) return `${sign}$${(abs/10000).toFixed(1)}萬`;
+    return `${sign}$${abs.toLocaleString()}`;
+  }
+
+  function getNotesForDate(dateObj) {
+    const t = new Date(dateObj); t.setHours(0,0,0,0);
+    return dayNotesDatabase.filter(item => {
+      const s = item.startDate ? new Date(item.startDate) : null;
+      const e = item.endDate ? new Date(item.endDate) : s;
+      if (!s) return false;
+      s.setHours(0,0,0,0); e.setHours(23,59,59,999);
+      return t >= s && t <= e;
+    });
+  }
+
+  function renderCalendarGrid() {
+    const grid = document.getElementById('calendar-grid');
+    while (grid.children.length > 7) grid.removeChild(grid.lastChild);
+    const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+    const startOffset = (firstDayIndex === 0) ? 6 : firstDayIndex - 1;
+    const t = new Date();
+
+    for (let i = startOffset - 1; i >= 0; i--) {
+      const c = document.createElement('div');
+      c.className = 'day-cell other-month';
+      c.innerHTML = `<div class="day-header-row"><span class="day-num">${prevMonthDays - i}</span></div>`;
+      c.onclick = () => { const dt = new Date(currentYear, currentMonth - 1, prevMonthDays - i); currentYear = dt.getFullYear(); currentMonth = dt.getMonth(); selectedDay = dt.getDate(); renderAll(); };
+      grid.appendChild(c);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cell = document.createElement('div');
+      const isToday = (currentYear === t.getFullYear() && currentMonth === t.getMonth() && day === t.getDate());
+      const dateStr = formatDateStr(currentYear, currentMonth, day);
+      cell.className = `day-cell ${day === selectedDay ? 'selected' : ''} ${isToday ? 'today-mark' : ''}`;
+
+      const fin = getDayFinanceNet(dateStr);
+      let moneyPillHtml = '';
+      if (fin) {
+        const cls = fin.net > 0 ? 'pos' : (fin.net < 0 ? 'neg' : 'zero');
+        moneyPillHtml = `<span class="day-money-pill ${cls}" title="點選查看當日收支明細" onclick="event.stopPropagation(); selectedDay=${day}; renderAll(); openFinanceTab();">${formatMoneyShort(fin.net)}</span>`;
+      }
+
+      const notes = getNotesForDate(new Date(currentYear, currentMonth, day)).slice(0, 4);
+      const countClass = notes.length > 0 ? `count-${notes.length}` : '';
+      let badgesHtml = notes.map(n => {
+        const effStage = getEffectiveStage(n, dateStr);
+        const sTag = (isMultiDayNote(n) && effStage) ? `·${effStage}` : '';
+        return `<div class="sticker-badge" style="${n.bgStyle || 'background:#ffe5d9;'}"><span class="badge-text">${n.icon || ''} ${n.title}${sTag}</span></div>`;
+      }).join('');
+
+      cell.innerHTML = `<div class="day-header-row"><span class="day-num">${day}</span>${moneyPillHtml}</div><div class="badges-wrapper ${countClass}">${badgesHtml}</div>`;
+      cell.onclick = () => { selectedDay = day; renderAll(); };
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderWeekView() {
+    const container = document.getElementById('week-view-container');
+    container.innerHTML = '';
+    const selDate = new Date(currentYear, currentMonth, selectedDay);
+    const dayOfWeek = (selDate.getDay() + 6) % 7;
+    const monday = new Date(selDate);
+    monday.setDate(selDate.getDate() - dayOfWeek);
+    const names = ['一','二','三','四','五','六','日'];
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const ds = formatDateStr(d.getFullYear(), d.getMonth(), d.getDate());
+      const isSel = (d.getFullYear() === currentYear && d.getMonth() === currentMonth && d.getDate() === selectedDay);
+      const notes = getNotesForDate(d);
+      const fin = getDayFinanceNet(ds);
+      const finTag = fin ? ` ｜ ${formatMoneyShort(fin.net)}` : '';
+      const card = document.createElement('div');
+      card.className = `week-day-card ${isSel ? 'selected' : ''}`;
+      let listText = notes.length ? notes.map(n => `<div style="font-size:0.74rem; color:#333;">${n.bujoStatus || '•'} ${n.icon || ''} ${n.title}</div>`).join('') : '<div style="font-size:0.72rem; color:#999;">無安排</div>';
+      card.innerHTML = `<div class="week-day-header" onclick="jumpToExactDate('${ds}')"><span>${d.getMonth()+1}/${d.getDate()} (週${names[i]})${finTag}</span><span>${notes.length} 筆 ▶</span></div>${listText}`;
+      container.appendChild(card);
+    }
+  }
+
+  function renderDayViewHeader() {
+    document.getElementById('day-view-title').innerText = `${currentYear}年 ${currentMonth + 1}月 ${selectedDay}日`;
+  }
+
+  function quickAddBujo() {
+    const text = document.getElementById('bujo-quick-text').value.trim();
+    if (!text) return;
+    const sym = document.getElementById('bujo-quick-symbol').value;
+    const ds = formatDateStr(currentYear, currentMonth, selectedDay);
+    dayNotesDatabase.push({
+      id: Date.now().toString(),
+      bujoStatus: sym,
+      icon: sym === '○' ? '📌' : (sym === '—' ? '📝' : '✏️'),
+      title: text,
+      startDate: ds, endDate: ds,
+      bgStyle: 'background:#fff5e6;', photos: [], audios: []
+    });
+    document.getElementById('bujo-quick-text').value = '';
+    autoSave(); renderAll();
+  }
+
+  function cycleBujoStatus(id) {
+    const n = dayNotesDatabase.find(x => x.id === id);
+    if (!n) return;
+    const cur = n.bujoStatus || '•';
+    n.bujoStatus = bujoCycle[(bujoCycle.indexOf(cur) + 1) % bujoCycle.length];
+    autoSave(); renderAll();
+  }
+
+  // 收支記帳功能
+  function addFinanceRecord() {
+    const amt = Number(document.getElementById('fin-amount').value);
+    if (!amt || amt <= 0) { alert('請輸入大於 0 的金額！'); return; }
+    const type = document.getElementById('fin-type').value;
+    const category = document.getElementById('fin-category').value.trim() || '日常';
+    const note = document.getElementById('fin-note').value.trim();
+    const dateStr = formatDateStr(currentYear, currentMonth, selectedDay);
+
+    financeRecords.push({
+      id: 'fin_' + Date.now(),
+      date: dateStr,
+      type,
+      amount: amt,
+      category,
+      note
+    });
+    document.getElementById('fin-amount').value = '';
+    document.getElementById('fin-note').value = '';
+    autoSave();
+    renderAll();
+    renderFinanceTab();
+  }
+
+  function deleteFinanceRecord(id) {
+    if (!confirm('確定刪除這筆收支紀錄？')) return;
+    financeRecords = financeRecords.filter(r => r.id !== id);
+    autoSave();
+    renderAll();
+    renderFinanceTab();
+  }
+
+  function setFinAnalysisScope(scope) {
+    finAnalysisScope = scope;
+    document.getElementById('fin-scope-year').classList.toggle('active', scope === 'year');
+    document.getElementById('fin-scope-month').classList.toggle('active', scope === 'month');
+    renderFinAnalysis();
+  }
+
+  function renderFinCategoryChips() {
+    const type = document.getElementById('fin-type').value;
+    const cats = type === 'inc' ? finIncCategories : finExpCategories;
+    const curVal = document.getElementById('fin-category').value.trim();
+    const box = document.getElementById('fin-cat-chips');
+    if (!box) return;
+    box.innerHTML = '';
+    cats.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `fin-cat-chip ${curVal === c ? 'active' : ''}`;
+      btn.innerText = c;
+      btn.onclick = () => {
+        document.getElementById('fin-category').value = c;
+        renderFinCategoryChips();
+      };
+      box.appendChild(btn);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'fin-cat-chip add';
+    addBtn.innerText = '＋ 新增常用';
+    addBtn.onclick = () => {
+      const label = type === 'inc' ? '收入' : '支出';
+      const name = prompt(`輸入要新增的常用${label}項目：`);
+      if (name && name.trim()) {
+        const clean = name.trim();
+        if (type === 'inc' && !finIncCategories.includes(clean)) finIncCategories.push(clean);
+        if (type === 'exp' && !finExpCategories.includes(clean)) finExpCategories.push(clean);
+        document.getElementById('fin-category').value = clean;
+        autoSave();
+        renderFinCategoryChips();
+      }
+    };
+    box.appendChild(addBtn);
+  }
+
+  function renderFinAnalysis() {
+    const box = document.getElementById('fin-analysis-bars');
+    if (!box) return;
+    const prefix = finAnalysisScope === 'year'
+      ? `${currentYear}-`
+      : `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+    const scoped = financeRecords.filter(r => r.date && r.date.startsWith(prefix));
+    const expMap = {};
+    let totalExp = 0;
+    scoped.filter(r => r.type !== 'inc').forEach(r => {
+      const k = (r.category || '未分類').trim();
+      const v = Number(r.amount || 0);
+      expMap[k] = (expMap[k] || 0) + v;
+      totalExp += v;
+    });
+    const entries = Object.entries(expMap).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) {
+      box.innerHTML = `<div style="font-size:0.72rem; color:#888; text-align:center; padding:6px;">${finAnalysisScope === 'year' ? currentYear + '年' : (currentMonth + 1) + '月'}尚無支出紀錄可分析。</div>`;
+      return;
+    }
+    const maxVal = entries[0][1] || 1;
+    box.innerHTML = entries.map(([cat, sum]) => {
+      const pct = totalExp > 0 ? Math.round((sum / totalExp) * 100) : 0;
+      const barW = Math.max(4, Math.round((sum / maxVal) * 100));
+      return `<div class="fin-bar-row">
+        <div class="fin-bar-head"><span><strong>${cat}</strong></span><span>$${sum.toLocaleString()} (${pct}%)</span></div>
+        <div class="fin-bar-track"><div class="fin-bar-fill" style="width:${barW}%;"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function exportFinanceCSV() {
+    if (!financeRecords.length) { alert('目前還沒有收支紀錄可匯出！'); return; }
+    const rows = [['日期', '類型', '分類', '金額', '備註']];
+    financeRecords.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).forEach(r => {
+      rows.push([
+        r.date || '',
+        r.type === 'inc' ? '收入' : '支出',
+        (r.category || '').replace(/"/g, '""'),
+        r.amount || 0,
+        (r.note || '').replace(/"/g, '""')
+      ]);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(x => `"${x}"`).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `qio_finance_${currentYear}.csv`;
+    a.click();
+  }
+
+  function renderFinanceTab() {
+    const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+    const dayStr = formatDateStr(currentYear, currentMonth, selectedDay);
+    document.getElementById('fin-target-date-label').innerText = dayStr;
+    document.getElementById('fin-list-title').innerText = `${dayStr} 收支明細`;
+    renderFinCategoryChips();
+    renderFinAnalysis();
+
+    let mInc = 0, mExp = 0;
+    financeRecords.filter(r => r.date && r.date.startsWith(monthPrefix)).forEach(r => {
+      if (r.type === 'inc') mInc += Number(r.amount || 0);
+      else mExp += Number(r.amount || 0);
+    });
+    document.getElementById('fin-month-inc').innerText = `$${mInc.toLocaleString()}`;
+    document.getElementById('fin-month-exp').innerText = `$${mExp.toLocaleString()}`;
+    document.getElementById('fin-month-net').innerText = `${mInc - mExp >= 0 ? '+' : '-'}$${Math.abs(mInc - mExp).toLocaleString()}`;
+
+    const listEl = document.getElementById('finance-list');
+    const dayRecs = financeRecords.filter(r => r.date === dayStr);
+    if (!dayRecs.length) {
+      listEl.innerHTML = `<div style="text-align:center; color:#999; font-size:0.75rem; padding:12px;">這一天還沒有收支紀錄。</div>`;
+      return;
+    }
+    listEl.innerHTML = dayRecs.map(r => `
+      <div class="fin-row">
+        <div>
+          <strong>${r.type === 'inc' ? '➕' : '➖'} ${r.category}</strong>
+          ${r.note ? `<span style="color:#666; font-size:0.7rem;">｜${r.note}</span>` : ''}
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="fin-amt ${r.type}">${r.type === 'inc' ? '+' : '-'}$${Number(r.amount).toLocaleString()}</span>
+          <button class="action-btn delete" onclick="deleteFinanceRecord('${r.id}')">刪除</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderCategoriesUI() {
+    const bar = document.getElementById('sub-cat-bar');
+    const diySel = document.getElementById('diy-category-select');
+    bar.innerHTML = ''; diySel.innerHTML = '';
+    const allBtn = document.createElement('button');
+    allBtn.className = `sub-cat-btn ${currentCategory === 'all' ? 'active' : ''}`;
+    allBtn.innerText = '全部貼紙';
+    allBtn.onclick = () => { currentCategory = 'all'; renderCategoriesUI(); renderStickers(); };
+    bar.appendChild(allBtn);
+
+    categoriesDatabase.forEach(c => {
+      const b = document.createElement('button');
+      b.className = `sub-cat-btn ${currentCategory === c.id ? 'active' : ''}`;
+      b.innerText = c.name;
+      b.onclick = () => { currentCategory = c.id; renderCategoriesUI(); renderStickers(); };
+      bar.appendChild(b);
+
+      const o = document.createElement('option'); o.value = c.id; o.innerText = c.name; diySel.appendChild(o);
+    });
+  }
+
+  function renderStickers() {
+    const grid = document.getElementById('sticker-grid');
+    grid.innerHTML = '';
+    const list = currentCategory === 'all' ? stickerTemplates : stickerTemplates.filter(s => s.cat === currentCategory);
+    list.forEach(st => {
+      const card = document.createElement('div');
+      card.className = 'sticker-card';
+      card.style.cssText = st.bgStyle || 'background:#ffe5d9;';
+      card.innerHTML = `<span style="font-size:1rem;">${st.icon}</span><span style="background:rgba(255,255,255,0.85); padding:0 3px; border-radius:3px; font-size:0.68rem;">${st.name}</span>`;
+      card.onclick = () => {
+        const ds = formatDateStr(currentYear, currentMonth, selectedDay);
+        dayNotesDatabase.push({
+          id: Date.now().toString(),
+          company: st.cat === 'stone_company' ? st.name : '',
+          bujoStatus: '•',
+          stage: st.stage || '',
+          icon: st.icon, title: st.name, startDate: ds, endDate: ds,
+          bgStyle: st.bgStyle, photos: [], audios: []
+        });
+        autoSave(); renderAll();
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function saveQuickCustomSticker() {
+    const icon = document.getElementById('diy-icon').value.trim() || '📌';
+    const name = document.getElementById('diy-name').value.trim() || '自訂貼紙';
+    const color = document.getElementById('diy-color').value || '#ffe5d9';
+    const cat = document.getElementById('diy-category-select').value || 'life';
+    stickerTemplates.unshift({ id: Date.now().toString(), icon, name, cat, bgStyle: `background:${color};` });
+    autoSave(); renderStickers();
+    alert(`已新增貼紙「${icon} ${name}」`);
+  }
+
+  function renderScheduleList() {
+    const list = document.getElementById('schedule-list');
+    const ds = formatDateStr(currentYear, currentMonth, selectedDay);
+    document.getElementById('selected-date-title').innerText = `${currentYear}.${currentMonth + 1}.${selectedDay} 的紀錄與待辦：`;
+    const fin = getDayFinanceNet(ds);
+    const finBadge = document.getElementById('day-money-summary-badge');
+    finBadge.innerText = fin ? `💰 當日結餘 ${formatMoneyShort(fin.net)} (點我看明細)` : '＋ 記一筆收支';
+
+    const notes = getNotesForDate(new Date(currentYear, currentMonth, selectedDay));
+    if (!notes.length) {
+      list.innerHTML = `<div style="text-align:center; color:#999; font-size:0.75rem; padding:12px;">今天還沒有紀錄，點上方貼紙或切到「日誌」快記一筆！</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    notes.forEach(n => {
+      const card = document.createElement('div');
+      card.className = 'schedule-item-card';
+      card.style.cssText = n.bgStyle || 'background:#fff5e6;';
+      const st = n.bujoStatus || '•';
+      const isDone = st === '×';
+      const compHtml = n.company ? `<span class="company-badge-tag">🏢 ${n.company}</span>` : '';
+      const effStage = getEffectiveStage(n, ds);
+      const effMetric = getEffectiveMetric(n, ds);
+      const effDesc = getEffectiveDesc(n, ds);
+      const stageHtml = effStage ? `<span class="stage-badge-tag" style="background:${stageColors[effStage] || '#7f8c8d'};">${effStage}</span>` : '';
+      const metricHtml = effMetric ? `<span class="stage-metric-tag">📊 ${effMetric}</span>` : '';
+      const visit = getSiteVisitInfo(n, ds);
+      const visitHtml = (visit && (n.company || n.stage || visit.total > 1)) ? `<span class="visit-count-tag">第 ${visit.index}/${visit.total} 次</span>` : '';
+      const locHtml = n.location ? `<a class="map-link-btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n.location)}">📍 ${n.location}</a>` : '';
+      const mediaHtml = ((n.photos && n.photos.length) || (n.audios && n.audios.length))
+        ? `<div style="margin-top:2px;">${n.photos?.length ? `<span class="media-badge">📷 ${n.photos.length}</span>` : ''}${n.audios?.length ? `<span class="media-badge">🎙️ ${n.audios.length}</span>` : ''}</div>` : '';
+      card.innerHTML = `
+        <div class="schedule-left">
+          <button class="bujo-status-btn" title="點擊切換子彈筆記狀態" onclick="cycleBujoStatus('${n.id}')">${st}</button>
+          <div>
+            <div class="schedule-item-title ${isDone ? 'done' : ''}">${n.icon || ''} ${n.title} ${n.time ? `<span style="color:#d35400; font-size:0.72rem;">${n.time}</span>` : ''}</div>
+            ${compHtml}${stageHtml}${visitHtml}${metricHtml} ${locHtml} ${mediaHtml}
+            ${effDesc ? `<div class="schedule-item-desc">${effDesc}</div>` : ''}
+          </div>
+        </div>
+        <div class="schedule-action-btns">
+          <button class="action-btn" onclick="openEditModal('${n.id}')">✏️ 編輯</button>
+          <button class="action-btn" style="color:#2980b9;" onclick="duplicateNote('${n.id}')">📋 複製</button>
+          <button class="action-btn delete" onclick="deleteNote('${n.id}')">🗑️ 刪除</button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+
+  function onStartDateChange() {
+    const sEl = document.getElementById('form-start-date');
+    const eEl = document.getElementById('form-end-date');
+    if (!sEl || !eEl || !sEl.value) return;
+    // 只要結束日期小於起始日期、空白，或使用者沒手動改過結束日期且原本是單日行程，就自動跟著起始日期走
+    if (!eEl.value || eEl.value < sEl.value) {
+      eEl.value = sEl.value;
+    }
+  }
+  function onEndDateChange() {
+    const sEl = document.getElementById('form-start-date');
+    const eEl = document.getElementById('form-end-date');
+    if (!sEl || !eEl) return;
+    if (sEl.value && eEl.value && eEl.value < sEl.value) {
+      eEl.value = sEl.value;
+    }
+  }
+  function duplicateNote(id) {
+    const src = dayNotesDatabase.find(x => x.id === id);
+    if (!src) return;
+    const activeDs = getActiveDateStr();
+    const copy = {
+      id: Date.now().toString(),
+      bujoStatus: '•',
+      company: src.company || '',
+      stage: getEffectiveStage(src, activeDs),
+      stageMetric: '',
+      icon: src.icon || '📌',
+      title: src.title || '',
+      time: src.time || '',
+      location: src.location || '',
+      startDate: activeDs,
+      endDate: activeDs,
+      bgStyle: src.bgStyle || 'background:#fff5e6;',
+      desc: src.desc || '',
+      photos: [],
+      audios: []
+    };
+    dayNotesDatabase.push(copy);
+    autoSave();
+    renderAll();
+    openEditModal(copy.id);
+  }
+
+  function openEditModal(id) {
+    const n = dayNotesDatabase.find(x => x.id === id); if (!n) return;
+    document.getElementById('edit-item-id').value = n.id;
+    document.getElementById('form-bujo-status').value = n.bujoStatus || '•';
+    document.getElementById('form-company').value = n.company || '';
+    const activeDs = getActiveDateStr();
+    const isMulti = isMultiDayNote(n);
+    const scopeBox = document.getElementById('multiday-scope-box');
+    if (scopeBox) {
+      scopeBox.style.display = isMulti ? 'flex' : 'none';
+      document.getElementById('multiday-scope-date').innerText = activeDs;
+      const singleRadio = document.querySelector('input[name="multiday-scope"][value="single"]');
+      if (singleRadio) singleRadio.checked = true;
+    }
+    const stVal = isMulti ? getEffectiveStage(n, activeDs) : (n.stage || '');
+    document.getElementById('form-stage').value = stVal;
+    document.querySelectorAll('#stage-quick-pills .stage-pill-btn').forEach(b => {
+      b.classList.toggle('active', (b.getAttribute('data-stage') || '') === stVal);
+    });
+    document.getElementById('form-stage-metric').value = isMulti ? getEffectiveMetric(n, activeDs) : (n.stageMetric || '');
+    document.getElementById('form-title').value = n.title || '';
+    document.getElementById('form-time').value = n.time || '';
+    document.getElementById('form-location').value = n.location || '';
+    document.getElementById('form-start-date').value = n.startDate || '';
+    document.getElementById('form-end-date').value = n.endDate || n.startDate || '';
+    document.getElementById('form-desc').value = isMulti ? getEffectiveDesc(n, activeDs) : (n.desc || '');
+    const dl = document.getElementById('company-datalist');
+    dl.innerHTML = stoneCompaniesDatabase.map(c => `<option value="${c}">`).join('');
+    currentModalPhotos = n.photos ? [...n.photos] : [];
+    currentModalAudios = n.audios ? [...n.audios] : [];
+    renderMediaPreviewGrid();
+    document.getElementById('schedule-modal').style.display = 'flex';
+  }
+  function closeScheduleModal() { document.getElementById('schedule-modal').style.display = 'none'; }
+  function saveScheduleFromModal() {
+    const id = document.getElementById('edit-item-id').value;
+    const n = dayNotesDatabase.find(x => x.id === id); if (!n) return;
+    n.bujoStatus = document.getElementById('form-bujo-status').value;
+    n.company = document.getElementById('form-company').value.trim();
+    const newStage = document.getElementById('form-stage').value.trim();
+    const newMetric = document.getElementById('form-stage-metric').value.trim();
+    const newDesc = document.getElementById('form-desc').value.trim();
+    const activeDs = getActiveDateStr();
+    const isMulti = isMultiDayNote(n);
+    const scopeEl = document.querySelector('input[name="multiday-scope"]:checked');
+    const scope = (isMulti && scopeEl) ? scopeEl.value : 'all';
+
+    if (n.company && !stoneCompaniesDatabase.includes(n.company)) stoneCompaniesDatabase.push(n.company);
+    n.title = document.getElementById('form-title').value.trim() || '未命名';
+    n.time = document.getElementById('form-time').value;
+    n.location = document.getElementById('form-location').value.trim();
+    n.startDate = document.getElementById('form-start-date').value;
+    n.endDate = document.getElementById('form-end-date').value || n.startDate;
+    if (n.startDate && n.endDate < n.startDate) {
+      n.endDate = n.startDate;
+    }
+
+    if (scope === 'single') {
+      if (!n.dailyOverrides) n.dailyOverrides = {};
+      n.dailyOverrides[activeDs] = { stage: newStage, stageMetric: newMetric, desc: newDesc };
+    } else {
+      n.stage = newStage;
+      n.stageMetric = newMetric;
+      n.desc = newDesc;
+      if (n.dailyOverrides) delete n.dailyOverrides;
+    }
+    n.photos = [...currentModalPhotos]; n.audios = [...currentModalAudios];
+    autoSave(); closeScheduleModal(); renderAll();
+  }
+  function deleteNote(id) {
+    if (confirm('確定刪除這筆紀錄？')) {
+      dayNotesDatabase = dayNotesDatabase.filter(x => x.id !== id);
+      autoSave(); renderAll();
+    }
+  }
+
+  async function handleSitePhotosUpload(e) {
+    const files = Array.from(e.target.files);
+    for (const file of files) {
+      await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = evt => {
+          const img = new Image();
+          img.onload = async () => {
+            const c = document.createElement('canvas');
+            const maxDim = 800; let w = img.width, h = img.height;
+            if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
+            else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
+            c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const mid = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+            await saveMediaToDB({ id: mid, data: c.toDataURL('image/jpeg', 0.7) });
+            currentModalPhotos.push(mid); renderMediaPreviewGrid(); resolve();
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    e.target.value = '';
+  }
+
+  function toggleAudioRecording() {
+    const btn = document.getElementById('record-audio-btn');
+    if (!isRecording) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => { if (e.data.size) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const reader = new FileReader();
+          reader.onload = async evt => {
+            const mid = 'audio_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+            await saveMediaToDB({ id: mid, data: evt.target.result });
+            currentModalAudios.push(mid); renderMediaPreviewGrid();
+          };
+          reader.readAsDataURL(new Blob(audioChunks));
+        };
+        mediaRecorder.start(); isRecording = true; btn.innerText = '⏹️ 停止';
+      }).catch(() => alert('無法取得麥克風權限'));
+    } else {
+      mediaRecorder.stop(); isRecording = false; btn.innerText = '🎙️ 錄音';
+    }
+  }
+
+  async function renderMediaPreviewGrid() {
+    const box = document.getElementById('media-preview-container');
+    box.innerHTML = '';
+    for (let i = 0; i < currentModalPhotos.length; i++) {
+      const m = await getMediaFromDB(currentModalPhotos[i]);
+      if (m && m.data) {
+        const img = document.createElement('img'); img.src = m.data; img.className = 'thumb-img';
+        box.appendChild(img);
+      }
+    }
+    for (let i = 0; i < currentModalAudios.length; i++) {
+      const m = await getMediaFromDB(currentModalAudios[i]);
+      if (m && m.data) {
+        const aud = document.createElement('audio'); aud.src = m.data; aud.controls = true; aud.style.height = '28px'; aud.style.width = '140px';
+        box.appendChild(aud);
+      }
+    }
+  }
+
+  function manageCompaniesPrompt() {
+    const name = prompt('輸入要新增的石材公司名稱：');
+    if (name && name.trim() && !stoneCompaniesDatabase.includes(name.trim())) {
+      stoneCompaniesDatabase.push(name.trim()); autoSave(); renderCompanyTab();
+    }
+  }
+
+  function renderCompanyTab() {
+    const sel = document.getElementById('company-query-select');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="__ALL__">-- 全部石材公司總覽 --</option>';
+    stoneCompaniesDatabase.forEach(c => {
+      const o = document.createElement('option'); o.value = c; o.innerText = c; sel.appendChild(o);
+    });
+    if (prev) sel.value = prev;
+    const container = document.getElementById('company-query-results');
+    container.innerHTML = '';
+    const list = sel.value === '__ALL__' ? stoneCompaniesDatabase : [sel.value];
+    if (!list.length) {
+      container.innerHTML = '<div style="text-align:center; color:#888; font-size:0.75rem; padding:12px;">尚無石材公司紀錄。</div>';
+      return;
+    }
+    list.forEach(comp => {
+      const notes = dayNotesDatabase
+        .filter(n => (n.company || '').trim() === comp)
+        .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+      const totalDays = notes.reduce((sum, n) => sum + getNoteDayCount(n), 0);
+
+      // 依工地名稱分組累計總天數
+      const siteMap = {};
+      notes.forEach(n => {
+        const t = (n.title || '未命名').trim();
+        siteMap[t] = (siteMap[t] || 0) + getNoteDayCount(n);
+      });
+      const siteSummaryHtml = Object.keys(siteMap).length
+        ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 6px 0;">` +
+          Object.entries(siteMap).map(([name, cnt]) =>
+            `<span class="visit-count-tag" style="background:#fff3e0; color:#b84400; font-size:0.68rem;">${name}：累計 ${cnt} 天</span>`
+          ).join('') + `</div>`
+        : '';
+
+      const card = document.createElement('div');
+      card.className = 'sync-card';
+      const rowsHtml = notes.length ? notes.map(n => {
+        const days = getNoteDayCount(n);
+        const dateRange = (n.endDate && n.endDate !== n.startDate) ? `${n.startDate} ~ ${n.endDate}` : n.startDate;
+        const dayBadge = `<span class="visit-count-tag">${days} 天</span>`;
+        const sBadge = n.stage ? `<span class="stage-badge-tag" style="background:${stageColors[n.stage] || '#7f8c8d'};">${n.stage}</span>` : '';
+        const mBadge = n.stageMetric ? `<span class="stage-metric-tag">📊 ${n.stageMetric}</span>` : '';
+        return `<div style="font-size:0.72rem; margin:4px 0; cursor:pointer; color:#2980b9; display:flex; align-items:center; flex-wrap:wrap; gap:3px;" onclick="jumpToExactDate('${n.startDate}')">📅 ${dateRange}｜<strong>${n.title}</strong>${dayBadge}${sBadge}${mBadge}</div>`;
+      }).join('') : '<div style="font-size:0.7rem; color:#999;">尚未綁定案場日程</div>';
+      card.innerHTML = `<h4>🏢 ${comp}（累計去過 ${totalDays} 天／${notes.length} 筆行程）</h4>${siteSummaryHtml}${rowsHtml}`;
+      container.appendChild(card);
+    });
+  }
+
+  async function updateStorageDiagnostic() {
+    const m = await getAllMediaFromDB();
+    document.getElementById('storage-diagnostic-text').innerText = `行程：${dayNotesDatabase.length} 筆 ｜ 收支：${financeRecords.length} 筆 ｜ 貼紙：${stickerTemplates.length} 張 ｜ 照片/錄音：${m.length} 筆`;
+  }
+
+  async function exportDataToFile() {
+    const mediaRecords = await getAllMediaFromDB();
+    const blob = new Blob([JSON.stringify({ version: 'v73', categoriesDatabase, stoneCompaniesDatabase, stickerTemplates, dayNotesDatabase, financeRecords, mediaRecords }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `qio_datenote_v73_${new Date().toISOString().slice(0,10)}.json`; a.click();
+  }
+
+  function importDataFromFile(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = async evt => {
+      try {
+        const d = JSON.parse(evt.target.result);
+        if (Array.isArray(d.dayNotesDatabase)) {
+          const map = new Map(dayNotesDatabase.map(x => [x.id, x]));
+          d.dayNotesDatabase.forEach(x => { if (!map.has(x.id)) dayNotesDatabase.push(x); });
+        }
+        if (Array.isArray(d.financeRecords)) {
+          const fm = new Map(financeRecords.map(x => [x.id, x]));
+          d.financeRecords.forEach(x => { if (!fm.has(x.id)) financeRecords.push(x); });
+        }
+        if (Array.isArray(d.stickerTemplates)) {
+          const sm = new Map(stickerTemplates.map(x => [x.id, x]));
+          d.stickerTemplates.forEach(x => { if (!sm.has(x.id)) stickerTemplates.push(x); });
+        }
+        if (Array.isArray(d.mediaRecords)) {
+          for (const m of d.mediaRecords) await saveMediaToDB(m);
+        }
+        autoSave(); renderAll(); renderFinanceTab(); alert('匯入合併完成！');
+      } catch { alert('匯入失敗'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  }
+
+  function exportToICS() {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Q-IO//DateNote v73//ZH-TW', 'CALSCALE:GREGORIAN'];
+    dayNotesDatabase.forEach(n => {
+      if (!n.startDate) return;
+      const ds = n.startDate.replace(/-/g, '');
+      const deObj = new Date(n.endDate || n.startDate); deObj.setDate(deObj.getDate() + 1);
+      const de = formatDateStr(deObj.getFullYear(), deObj.getMonth(), deObj.getDate()).replace(/-/g, '');
+      lines.push('BEGIN:VEVENT');
+      lines.push(`UID:QIO-${n.id}@24hr-168.com`);
+      if (n.time && /^\d{2}:\d{2}$/.test(n.time)) {
+        const [hh, mm] = n.time.split(':').map(Number);
+        const startStr = `${ds}T${String(hh).padStart(2,'0')}${String(mm).padStart(2,'0')}00`;
+        let endH = hh + 1, endM = mm + 10;
+        if (n.title && n.title.includes('視訊')) { endH = 21; endM = 0; }
+        else if (endM >= 60) { endH += 1; endM -= 60; }
+        const endStr = `${ds}T${String(endH).padStart(2,'0')}${String(endM).padStart(2,'0')}00`;
+        lines.push(`DTSTART;TZID=Asia/Taipei:${startStr}`);
+        lines.push(`DTEND;TZID=Asia/Taipei:${endStr}`);
+      } else {
+        lines.push(`DTSTART;VALUE=DATE:${ds}`);
+        lines.push(`DTEND;VALUE=DATE:${de}`);
+      }
+      lines.push(`SUMMARY:${(n.title || '').replace(/[\r\n]/g, ' ')}`);
+      if (n.location) lines.push(`LOCATION:${n.location.replace(/[\r\n]/g, ' ')}`);
+      if (n.desc) lines.push(`DESCRIPTION:${n.desc.replace(/[\r\n]/g, ' ')}`);
+      lines.push('BEGIN:VALARM');
+      lines.push('ACTION:DISPLAY');
+      lines.push(`DESCRIPTION:提醒：${(n.title || '').replace(/[\r\n]/g, ' ')}`);
+      lines.push('TRIGGER:-PT30M');
+      lines.push('END:VALARM');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `qio_calendar_${new Date().toISOString().slice(0,10)}.ics`; a.click();
+  }
+
+  function renderAll() {
+    initYearAndMonthTabs();
+    document.getElementById('quick-date-input').value = formatDateStr(currentYear, currentMonth, selectedDay);
+    renderCategoriesUI();
+    renderStickers();
+    if (currentView === 'month') renderCalendarGrid();
+    else if (currentView === 'week') renderWeekView();
+    else renderDayViewHeader();
+    renderScheduleList();
+    if (document.getElementById('tab-finance').classList.contains('active')) renderFinanceTab();
+  }
+
+  ensurePresets();
+  initEmojiPicker();
+  renderAll();
+</script>
+</body>
+</html>
