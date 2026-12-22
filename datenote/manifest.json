@@ -1,0 +1,24 @@
+{
+  "name": "Q-IO 萬用手冊",
+  "short_name": "Q-IO手帳",
+  "description": "子彈筆記 × 工地照片與錄音 × 收支記帳 × 跨平台行事曆",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf5ef",
+  "theme_color": "#c98a5f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
