@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q-IO 早安圖卡獨立版（1080px 高畫質・含豐富詞庫與天氣節氣）</title>
+  <style>
+    :root {
+      --bg: #fcfbfa;
+      --card: #ffffff;
+      --soft: #f5f2eb;
+      --text: #2d3139;
+      --sub: #666d7a;
+      --border: #e4dfd5;
+      --accent: #3b7a6b;
+      --mint: #d9f2e6;
+      --mint-text: #1e6b48;
+      --sky: #dceefb;
+      --sky-text: #1f5c87;
+      --amber: #fcf3cf;
+      --amber-text: #7d6314;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .header {
+      max-width: 1120px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      background: var(--mint);
+      color: var(--mint-text);
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .wrap { grid-template-columns: 1fr; }
+      .preview-card { order: -1; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(45,49,57,0.04);
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--sub); }
+    input[type="text"], textarea, select {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      width: 100%;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--sky);
+      color: var(--sky-text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-amber { background: var(--amber); color: var(--amber-text); border: 1px solid #eadca2; }
+    .badge-bar {
+      background: var(--mint);
+      color: var(--mint-text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+    .canvas-wrap {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f0ece1;
+    }
+    canvas { width: 100%; height: auto; display: block; }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-val { font-size: 0.8rem; font-weight: 700; color: var(--accent); min-width: 40px; text-align: right; }
+    .chip-row-5 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .hint { font-size: 0.78rem; color: var(--sub); text-align: center; }
+    .swatch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.18);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { box-shadow: 0 0 0 2.5px var(--accent); transform: scale(1.08); }
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--sub);
+      font-weight: 700;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px 3px 6px;
+      cursor: pointer;
+    }
+    .color-picker-wrap input[type="color"] {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+  </style>
+  <meta name="application-name" content="Q-IO生活平台" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Q-IO生活平台" />
+  <meta name="theme-color" content="#d9f2e6" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <span class="logo">Q-IO</span>
+      <strong>早安圖卡獨立版（1080×1080）</strong>
+    </div>
+    <span style="font-size:0.8rem; color:var(--sub);">獨立單檔・194 組半年不重樣詞庫＋台中即時天氣＋24節氣・支援自訂底圖</span>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div id="solarBanner" class="badge-bar">📅 偵測今日節氣中...</div>
+
+      <div class="field">
+        <label>1. 底圖來源（放上照片或 AI 無字圖最有質感）</label>
+        <div class="row">
+          <label class="file-btn">
+            📷 上傳底圖
+            <input type="file" id="bgFile" accept="image/*" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-soft" style="flex:0 0 auto; width:auto;" onclick="clearBg()">清除底圖</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>2. 文字排版風格（共 5 種活潑排版）</label>
+        <div class="chip-row-5" id="styleBtns">
+          <button type="button" class="chip active" data-style="plaque" onclick="setStyle('plaque', this)">直書牌匾</button>
+          <button type="button" class="chip" data-style="scenic" onclick="setStyle('scenic', this)">風景壓字</button>
+          <button type="button" class="chip" data-style="paper" onclick="setStyle('paper', this)">溫潤宣紙</button>
+          <button type="button" class="chip" data-style="magazine" onclick="setStyle('magazine', this)">白邊描邊</button>
+          <button type="button" class="chip" data-style="tilt" onclick="setStyle('tilt', this)">微傾標籤</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>底圖淡化程度（0% = 完整原圖不淡化）</label>
+        <div class="range-row">
+          <input type="range" id="fadeSlider" min="0" max="80" value="38" oninput="updateFadeVal(); draw();" />
+          <span class="range-val" id="fadeVal">38%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>文字微調：字體配色 / 位置</label>
+        <div class="row">
+          <select id="titleColorSel" onchange="draw()">
+            <option value="gold">亮金／白字（通用）</option>
+            <option value="red">喜氣紅字（長輩最愛）</option>
+            <option value="dark">沉穩深棕（淺底專用）</option>
+          </select>
+          <select id="posSel" onchange="draw()">
+            <option value="default">預設位置</option>
+            <option value="top">靠上排版</option>
+            <option value="bottom">靠下排版</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" id="pillColorField">
+        <label>微傾標籤底色（質感色票＋自由調色）</label>
+        <div class="swatch-row">
+          <button type="button" class="swatch active" style="background:#f25c3b;" title="暖橘紅" onclick="setPillColor('#f25c3b', this)"></button>
+          <button type="button" class="swatch" style="background:#3b7a6b;" title="莫蘭迪綠" onclick="setPillColor('#3b7a6b', this)"></button>
+          <button type="button" class="swatch" style="background:#5a7fa3;" title="霧霾藍" onclick="setPillColor('#5a7fa3', this)"></button>
+          <button type="button" class="swatch" style="background:#c47a7d;" title="豆沙粉" onclick="setPillColor('#c47a7d', this)"></button>
+          <button type="button" class="swatch" style="background:#8c6bb1;" title="薰衣草紫" onclick="setPillColor('#8c6bb1', this)"></button>
+          <button type="button" class="swatch" style="background:#a6443d;" title="質感酒紅" onclick="setPillColor('#a6443d', this)"></button>
+          <button type="button" class="swatch" style="background:#5c3d2e;" title="沉穩深棕" onclick="setPillColor('#5c3d2e', this)"></button>
+          <label class="color-picker-wrap">
+            <input type="color" id="pillColorPicker" value="#f25c3b" oninput="setCustomPillColor(this.value)" />
+            <span>自選</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>3. 詞庫快速產生（早安 / 天氣 / 24 節氣）</label>
+        <div class="row">
+          <select id="quoteCat" onchange="pickQuote()">
+            <option value="morning">☀️ 日常早安祝福（40句）</option>
+            <option value="wisdom">🍵 人生智慧／順心寬心（30句）</option>
+            <option value="health">🌿 養生保健／日常叮嚀（20句）</option>
+            <option value="weather">🌤️ 天氣 / 降溫 / 降雨（20句）</option>
+            <option value="solar">🍂 24 節氣祝福（完整 24 節氣）</option>
+            <option value="work">💪 開工 / 平日打氣（20句）</option>
+            <option value="holiday">🎉 週末 / 佳節安康（20句）</option>
+            <option value="blessing">🧧 吉祥納福／祝賀（20句）</option>
+          </select>
+          <button type="button" class="btn btn-soft" style="flex:0 0 auto; width:auto;" onclick="pickQuote()">🎲 換一句</button>
+        </div>
+        <div class="row" style="margin-top:4px;">
+          <button type="button" class="btn btn-amber" style="padding:8px 10px; font-size:0.82rem;" onclick="applyAutoSolarText()">
+            ✨ 今日日期＋節氣
+          </button>
+          <button type="button" class="btn btn-soft" style="padding:8px 10px; font-size:0.82rem;" onclick="pickRandomAny()">
+            🎲 全詞庫隨機抽
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>4. 天氣 / 節氣文字標籤（可留白或自行修改）</label>
+        <div class="row">
+          <input type="text" id="tagInput" value="" placeholder="例如：2026.12.30・冬日微涼" oninput="draw()" />
+          <button type="button" class="btn btn-soft" style="flex:0 0 auto; width:auto; padding:8px 10px; font-size:0.8rem;" onclick="fetchWeatherText()">☁️ 抓即時天氣文字</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>主標題（建議 2～4 字，如：早安、小寒、平安）</label>
+        <input type="text" id="titleInput" value="早安" oninput="draw()" />
+      </div>
+
+      <div class="field">
+        <label>內文（每行一句，直書牌匾最多建議 2～3 行）</label>
+        <textarea id="bodyInput" oninput="draw()">人有快樂心，一路都是金；
+看淡人間事，每天都開心。</textarea>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>小印章（4 字內）</label>
+          <input type="text" id="sealInput" value="平安健康" oninput="draw()" />
+        </div>
+        <div class="field">
+          <label>低調落款</label>
+          <input type="text" id="signInput" value="Q-IO · 24hr-168.com" oninput="draw()" />
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="downloadPNG()">⬇️ 下載 1080px 高畫質 PNG（傳 LINE）</button>
+    </div>
+
+    <div class="card preview-card">
+      <div class="canvas-wrap">
+        <canvas id="cv" width="1080" height="1080"></canvas>
+      </div>
+      <div class="hint">可點「抓即時天氣文字」自動帶入台中氣溫與天氣文字，或直接修改上方任何文字。</div>
+    </div>
+  </div>
+
+  <script>
+    const SOLAR_TERMS = [
+      { m: 1, d: 5, name: "小寒", seal: "小寒", body: "寒氣漸深早晚偏冷，\n記得添衣保暖，多喝溫水。" },
+      { m: 1, d: 20, name: "大寒", seal: "大寒", body: "歲末迎春最冷時節，\n靜待春暖花開，願您安康。" },
+      { m: 2, d: 4, name: "立春", seal: "立春", body: "萬物復甦春風拂面，\n願今年所願皆所得，好運連連。" },
+      { m: 2, d: 19, name: "雨水", seal: "雨水", body: "春雨綿綿滋潤大地，\n出門記得帶傘，行車平安。" },
+      { m: 3, d: 5, name: "驚蟄", seal: "驚蟄", body: "春雷初響生機盎然，\n新的一年精神滿滿，順心如意。" },
+      { m: 3, d: 20, name: "春分", seal: "春分", body: "晝夜平分寒暖適中，\n願您生活平衡，平安喜樂。" },
+      { m: 4, d: 5, name: "清明", seal: "清明", body: "春雨微涼慎終追遠，\n出門祭祖或踏青，平安最重要。" },
+      { m: 4, d: 20, name: "穀雨", seal: "穀雨", body: "雨生百穀春將歸去，\n珍惜當下美好，順心安暖。" },
+      { m: 5, d: 5, name: "立夏", seal: "立夏", body: "夏日初臨日照漸長，\n適度補充水分，清心養神。" },
+      { m: 5, d: 21, name: "小滿", seal: "小滿", body: "物至於此小得盈滿，\n知足常樂，日子越過越踏實。" },
+      { m: 6, d: 6, name: "芒種", seal: "芒種", body: "仲夏忙碌記得歇息，\n每一分耕耘，都會結出好果實。" },
+      { m: 6, d: 21, name: "夏至", seal: "夏至", body: "白晝最長陽光熾熱，\n多喝溫涼水，注意防曬消暑。" },
+      { m: 7, d: 7, name: "小暑", seal: "小暑", body: "暑氣漸升心靜自然涼，\n早晚散散步，保持好心情。" },
+      { m: 7, d: 23, name: "大暑", seal: "大暑", body: "盛夏炎熱多補充水分，\n願您清涼自在，健康平安。" },
+      { m: 8, d: 7, name: "立秋", seal: "立秋", body: "早晚漸有涼意報到，\n換季留意溫差，保重身體。" },
+      { m: 8, d: 23, name: "處暑", seal: "處暑", body: "暑氣漸消秋高氣爽，\n願您神清氣爽，事事順心。" },
+      { m: 9, d: 7, name: "白露", seal: "白露", body: "早晚露水重記得加衣，\n秋風微涼，照顧好自己。" },
+      { m: 9, d: 23, name: "秋分", seal: "秋分", body: "秋意漸濃日夜均分，\n放慢腳步，享受自在生活。" },
+      { m: 10, d: 8, name: "寒露", seal: "寒露", body: "露冷風涼記得保暖，\n來杯溫熱飲品，暖胃又暖心。" },
+      { m: 10, d: 23, name: "霜降", seal: "霜降", body: "深秋轉涼注意早晚溫差，\n多加件外套，願您安康順遂。" },
+      { m: 11, d: 7, name: "立冬", seal: "立冬", body: "冬日序曲悄然展開，\n願這個冬天有暖陽與健康相伴。" },
+      { m: 11, d: 22, name: "小雪", seal: "小雪", body: "寒意漸濃宜溫補養生，\n睡前做好保暖，身心安暖。" },
+      { m: 12, d: 7, name: "大雪", seal: "大雪", body: "冷風起早晚特別涼，\n照顧好自己與家人，平安健康。" },
+      { m: 12, d: 21, name: "冬至", seal: "冬至", body: "吃碗熱湯圓團圓暖心，\n願您的日子圓圓滿滿、平安喜樂。" }
+    ];
+
+    const QUOTES = {
+      morning: [
+        { title: "早安", body: "人有快樂心，一路都是金；\n看淡人間事，每天都開心。", seal: "平安健康" },
+        { title: "早安", body: "事事順心，健康平安。\n願今天每一步都從容自在。", seal: "順心如意" },
+        { title: "早安", body: "慢慢來，不急不躁，\n把自己照顧好就是最好的一天。", seal: "日日是好" },
+        { title: "早安", body: "心安即是歸處，\n簡簡單單，平平安安，就是福氣。", seal: "自在安心" },
+        { title: "早安", body: "把昨天的煩惱留在昨天，\n今天帶著微笑，重新出發。", seal: "元氣滿滿" },
+        { title: "早安", body: "生活不用樣樣滿分，\n只要心裡有光，每天都值得期待。", seal: "平安喜樂" },
+        { title: "早安", body: "一早喝杯溫熱的飲品，\n醒醒神，暖暖胃，祝您一切順利。", seal: "暖心早安" },
+        { title: "早安", body: "年齡只是數字，\n保持好心情，天天都是好時節。", seal: "健康長壽" },
+        { title: "早安", body: "多看別人的好，少記煩心事，\n心寬路就寬，福氣自然來。", seal: "心寬福厚" },
+        { title: "早安", body: "願您所遇皆溫柔，\n所行皆坦途，所願皆順遂。", seal: "萬事順心" },
+        { title: "早安", body: "晨光微暖，微風正好，\n祝福今天平安順心、收穫滿滿。", seal: "晨光安好" },
+        { title: "早安", body: "知足的人最富有，\n平安的人最幸福，早安朋友！", seal: "知足常樂" },
+        { title: "早安", body: "睡得好、吃得下、笑得出，\n這就是人間最難得的好福氣。", seal: "福氣滿滿" },
+        { title: "早安", body: "不必羨慕別人的風景，\n過好自己的日子，處處都是晴天。", seal: "歲月靜好" },
+        { title: "早安", body: "一句簡單的問候，\n帶著滿滿的祝福，願您一切安好。", seal: "平安順遂" },
+        { title: "早安", body: "好事都在路上，\n帶著好心情出門，好運自然相隨。", seal: "好運連連" },
+        { title: "早安", body: "凡事放寬心，\n吃一頓好早餐，元氣滿滿一整天。", seal: "元氣出發" },
+        { title: "早安", body: "人生是一場風景，\n放慢腳步，才能看見身邊的美好。", seal: "自在悠然" },
+        { title: "早安", body: "把健康放在第一位，\n把快樂留在每一天，早安吉祥！", seal: "早安吉祥" },
+        { title: "早安", body: "每天給自己一個鼓勵，\n你比想像中更有力量，早安！", seal: "信心滿滿" },
+        { title: "早安", body: "少生氣、多微笑，\n身體健康，就是給家人最好的禮物。", seal: "笑口常開" },
+        { title: "早安", body: "晨起伸個懶腰，\n迎接嶄新的一天，諸事皆宜。", seal: "諸事皆宜" },
+        { title: "早安", body: "願您三餐四季，\n溫暖有趣，平安無憂。", seal: "溫暖安康" },
+        { title: "早安", body: "不管昨天有多忙，\n今天又是全新美好的開始。", seal: "煥然一新" },
+        { title: "早安", body: "心態好，什麼都好；\n心情順，事事都順。", seal: "心寬體胖" },
+        { title: "早安", body: "和舒服的人在一起，\n做自己喜歡的事，天天都開心。", seal: "自在歡喜" },
+        { title: "早安", body: "早起的鳥兒有蟲吃，\n早安的朋友有福氣，祝您順心！", seal: "福星高照" },
+        { title: "早安", body: "願您眼裡有光，心裡有暖，\n腳下有路，身邊有愛。", seal: "温暖相伴" },
+        { title: "早安", body: "平平安安就是福，\n健健康康就是財，早安！", seal: "平安是福" },
+        { title: "早安", body: "日出東方，萬物生長，\n祝福您今天事業生活兩得意。", seal: "蒸蒸日上" },
+        { title: "早安", body: "忘掉不開心的事，\n記住每一份溫暖與善意。", seal: "心存善念" },
+        { title: "早安", body: "生活有酸甜苦辣，\n保持微笑，日子就會越過越香。", seal: "苦盡甘來" },
+        { title: "早安", body: "今天的太陽依舊溫暖，\n願所有美好都如期而至。", seal: "如期而至" },
+        { title: "早安", body: "健康是最大的本錢，\n記得適度運動、規律作息。", seal: "養生安康" },
+        { title: "早安", body: "不跟自己較勁，\n學會和解，每天都能輕鬆自在。", seal: "海闊天空" },
+        { title: "早安", body: "友誼如茶，越品越香；\n祝福如風，天天相伴，早安！", seal: "友誼長存" },
+        { title: "早安", body: "把時間花在值得的事上，\n把笑容留給懂你的人。", seal: "珍惜當下" },
+        { title: "早安", body: "新的一天，\n祝您出入平安，貴人相助。", seal: "貴人相助" },
+        { title: "早安", body: "心若向陽，無畏悲傷；\n只要快樂，歲月就不老。", seal: "心若向陽" },
+        { title: "早安", body: "簡單生活，快樂做人，\n願您今天擁有好運氣！", seal: "好運報到" }
+      ],
+      wisdom: [
+        { title: "知足", body: "常想一二，不思八九，\n如意事常在，心寬福自來。", seal: "知足常樂" },
+        { title: "隨緣", body: "得之我幸，失之我命，\n盡力之後，其餘交給時間。", seal: "隨遇而安" },
+        { title: "善待", body: "善待別人是修養，\n善待自己是智慧，平安就好。", seal: "修心養性" },
+        { title: "從容", body: "事緩則圓，人緩則安，\n不慌不忙，自有好結果。", seal: "事緩則圓" },
+        { title: "寬心", body: "退一步海闊天空，\n忍一時風平浪靜。", seal: "海闊天空" },
+        { title: "放下", body: "手裡握得太緊會累，\n適時放下，才能擁抱更多美好。", seal: "自在放下" },
+        { title: "惜福", body: "珍惜眼前人，\n過好當下事，就是最好的修行。", seal: "惜福感恩" },
+        { title: "感恩", body: "心懷感恩，\n平凡的日子也能開出花來。", seal: "感恩的心" },
+        { title: "靜心", body: "心靜則清，心清則明，\n不被外物擾亂自己的節奏。", seal: "寧靜致遠" },
+        { title: "樂觀", body: "山不轉路轉，路不轉人轉，\n轉個念頭，處處都是生機。", seal: "柳暗花明" },
+        { title: "厚道", body: "吃虧是福，厚道有福，\n做人踏實，路才能走得長遠。", seal: "厚德載物" },
+        { title: "淡泊", body: "不爭一時高下，\n只求一生平安健康。", seal: "淡泊明志" },
+        { title: "和氣", body: "和氣生財，家和萬事興，\n多說好話，福氣跟著來。", seal: "和氣致祥" },
+        { title: "自愛", body: "先學會愛自己，\n才有能力去愛身邊的人。", seal: "愛己愛人" },
+        { title: "慢活", body: "走得慢一點沒關係，\n方向對了，終會抵達。", seal: "行穩致遠" },
+        { title: "豁達", body: "人生如夢，\n何必為小事斤斤計較。", seal: "豁達人生" },
+        { title: "圓融", body: "待人寬厚，處事圓融，\n處處都能結下好緣分。", seal: "廣結善緣" },
+        { title: "踏實", body: "一步一腳印，\n穩穩當當，心裡最踏實。", seal: "腳踏實地" },
+        { title: "微笑", body: "伸手不打笑臉人，\n微笑是最溫柔的力量。", seal: "笑臉迎人" },
+        { title: "平安", body: "無災無難到公卿，\n平平安安勝過萬貫家財。", seal: "平安是福" },
+        { title: "簡單", body: "越簡單越快樂，\n少一點計較，多一點自在。", seal: "返璞歸真" },
+        { title: "轉念", body: "事情本身沒有好壞，\n換個角度看，都是成長。", seal: "轉念自在" },
+        { title: "節制", body: "飲食七分飽，說話留三分，\n凡事留有餘地最舒服。", seal: "適可而止" },
+        { title: "堅持", body: "時間看得見所有的努力，\n保持耐心，靜待花開。", seal: "靜待花開" },
+        { title: "溫柔", body: "願你被世界溫柔以待，\n也願你對這個世界保有善意。", seal: "溫柔以待" },
+        { title: "清醒", body: "人間清醒，\n知道自己要什麼，不盲從。", seal: "人間清醒" },
+        { title: "自足", body: "向外求不如向內求，\n心裡安穩，到哪裡都自在。", seal: "反求諸己" },
+        { title: "包容", body: "多一份包容，少一份苛責，\n日子會越過越順心。", seal: "海納百川" },
+        { title: "珍惜", body: "生命只有一次，\n多陪陪家人，多看看風景。", seal: "珍重當下" },
+        { title: "自在", body: "若無閒事掛心頭，\n便是人間好時節。", seal: "好時好日" }
+      ],
+      health: [
+        { title: "養生", body: "早起喝杯溫開水，\n幫助喚醒身體，順暢一整天。", seal: "溫水養生" },
+        { title: "健康", body: "吃飯細嚼慢嚥七分飽，\n腸胃沒負擔，精神更充沛。", seal: "飲食有節" },
+        { title: "好眠", body: "晚上少看手機早點睡，\n睡足了好精神，免疫力更好。", seal: "夜夜好眠" },
+        { title: "散步", body: "飯後走一走，活到九十九，\n每天散步放鬆心情又健康。", seal: "健步如飛" },
+        { title: "伸展", body: "久坐記得站起來動一動，\n轉轉肩頸，氣血更順暢。", seal: "舒筋活絡" },
+        { title: "護眼", body: "看螢幕半小時就休息一下，\n看看遠方綠色植物最舒壓。", seal: "明目舒壓" },
+        { title: "暖胃", body: "少吃生冷多吃溫熱食物，\n把胃照顧好，元氣自然足。", seal: "暖胃養身" },
+        { title: "補鈣", body: "曬曬早上的溫和太陽，\n補充維生素，心情也更開朗。", seal: "陽光元氣" },
+        { title: "深呼吸", body: "覺得煩躁時做三次深呼吸，\n放慢節奏，身心馬上放鬆。", seal: "身心舒暢" },
+        { title: "減糖", body: "少糖少油少鹽清淡飲食，\n身體輕盈無負擔。", seal: "清淡養生" },
+        { title: "保暖", body: "脖子、腹部與腳底最怕涼，\n做好保暖，一整年少生病。", seal: "禦寒保健" },
+        { title: "泡腳", body: "睡前用溫熱水泡個腳，\n驅走寒氣，一夜好眠到天亮。", seal: "溫足安眠" },
+        { title: "均衡", body: "五色蔬果均衡吃，\n營養充足，氣色紅潤有光澤。", seal: "營養均衡" },
+        { title: "防跌", body: "長輩起身動作放慢，\n浴室地板保持乾燥，安全第一。", seal: "平安防跌" },
+        { title: "放鬆", body: "偶爾給自己放個小假，\n不內耗、不焦慮，就是好保養。", seal: "身心安泰" },
+        { title: "笑顏", body: "笑一笑十年少，\n好心情是最天然的保健品。", seal: "延年益壽" },
+        { title: "堅果", body: "每天一小把原味堅果，\n補充好油脂，腦筋更清晰。", seal: "活力充沛" },
+        { title: "規律", body: "作息規律身體就順，\n早睡早起，精神百倍。", seal: "作息規律" },
+        { title: "清心", body: "少計較、少生氣，\n氣順了，身體自然沒毛病。", seal: "心平氣和" },
+        { title: "健檢", body: "愛家人也要愛自己，\n定期留意身體訊號，健康常伴。", seal: "健康長伴" }
+      ],
+      weather: [
+        { title: "保暖", body: "氣溫轉涼早晚溫差大，\n出門記得加件外套，多喝溫水。", seal: "暖心提醒" },
+        { title: "帶傘", body: "今日有雨路面濕滑，\n出門記得帶傘，行車平安慢行。", seal: "平安出行" },
+        { title: "防風", body: "陣風較強外出請小心，\n留意門窗與隨身物品安全。", seal: "外出平安" },
+        { title: "天冷", body: "寒流來襲體感溫度低，\n特別留意長輩與心血管保暖。", seal: "天冷加衣" },
+        { title: "放晴", body: "今日陽光正好微風輕拂，\n適合出門走走，享受好心情。", seal: "晴空好日" },
+        { title: "換季", body: "早晚偏涼中午微暖，\n洋蔥式穿搭最舒適不容易著涼。", seal: "健康叮嚀" },
+        { title: "補水", body: "天氣乾燥記得多喝溫水，\n照顧好嗓子，元氣滿滿一整天。", seal: "溫潤養生" },
+        { title: "霧濃", body: "清晨能見度較低，\n行車請開燈放慢速度，安全第一。", seal: "行車平安" },
+        { title: "防曬", body: "今日紫外線較強，\n戶外活動記得遮陽與補充水分。", seal: "清涼平安" },
+        { title: "雨歇", body: "雨後空氣清新舒爽，\n心情也跟著明亮起來，順心如意。", seal: "雨過天晴" },
+        { title: "微涼", body: "微風帶著淡淡涼意，\n加件薄外套剛剛好，祝您順心。", seal: "早晚微涼" },
+        { title: "悶熱", body: "天氣悶熱容易疲倦，\n適時吹風消暑、多喝水防中暑。", seal: "清涼消暑" },
+        { title: "陣雨", body: "午後可能會有局部陣雨，\n外出記得隨身帶把摺疊傘。", seal: "未雨綢繆" },
+        { title: "好日", body: "藍天白雲溫度剛剛好，\n曬曬衣服、走走散心都很棒！", seal: "風和日麗" },
+        { title: "添衣", body: "早晚溫差明顯，\n出門別穿太單薄，照顧好自己。", seal: "多添衣物" },
+        { title: "天陰", body: "雖然沒有大太陽，\n但氣溫舒適，祝您今天平安愉快。", seal: "雲淡風輕" },
+        { title: "雷雨", body: "天氣不穩定留意雷陣雨，\n行車視線不佳請放慢車速。", seal: "注意安全" },
+        { title: "乾冷", body: "乾冷天氣記得保濕護手，\n睡前多蓋被子，暖暖睡好覺。", seal: "暖心護冬" },
+        { title: "濕冷", body: "濕冷天氣體感更低，\n除濕保暖做好，室內更舒適。", seal: "平安溫暖" },
+        { title: "早安", body: "不管外面晴天還是雨天，\n只要心裡晴朗，天天都是好天氣。", seal: "心晴日好" }
+      ],
+      solar: SOLAR_TERMS.map(s => ({ title: s.name, body: s.body, seal: s.seal })),
+      work: [
+        { title: "開工", body: "新的一週順順利利，\n把繁雜的事拆小，一件件完成。", seal: "開工大吉" },
+        { title: "加油", body: "每一分用心都會被看見，\n忙歸忙，記得喝口水歇一歇。", seal: "勞逸結合" },
+        { title: "順心", body: "願您今天溝通順利、\n進度超前、準時平安收工。", seal: "諸事順利" },
+        { title: "收工", body: "今天辛苦了！\n下班把煩惱留在門外，好好休息。", seal: "平安收工" },
+        { title: "從容", body: "不用追求樣樣完美，\n只要比昨天穩一點，就是前進。", seal: "穩步向前" },
+        { title: "元氣", body: "週三一週已過半，\n給努力的自己一個肯定與微笑。", seal: "元氣加油" },
+        { title: "平安", body: "外出工作、騎車開車，\n平平安安出門，高高興興回家。", seal: "出入平安" },
+        { title: "順利", body: "萬事起頭難，\n保持好節奏，一切都會越來越好。", seal: "事事順心" },
+        { title: "週一", body: "週一不憂鬱，\n一杯好咖啡開啟滿滿效率。", seal: "週一加油" },
+        { title: "週二", body: "穩定節奏慢慢推進，\n今天也會有好表現！", seal: "步步高升" },
+        { title: "週四", body: "明天就是週五啦，\n再努力一下下，勝利就在眼前。", seal: "持之以恆" },
+        { title: "週五", body: "迎接美好週末！\n今天收尾順利，晚上好好放鬆。", seal: "週五愉快" },
+        { title: "專注", body: "一次專注做好一件事，\n效率高又不容易累。", seal: "專注當下" },
+        { title: "合作", body: "團隊互相幫忙，\n難題都能迎刃而解，合作愉快。", seal: "協力同心" },
+        { title: "財運", body: "祝福您今天生意興隆，\n財源廣進，貴人不斷！", seal: "生意興隆" },
+        { title: "順遂", body: "工地、辦公室、跑外務的朋友，\n都祝您一切平安順遂。", seal: "順遂平安" },
+        { title: "肯定", body: "忙碌的日子裡，\n別忘了稱讚一下這麼努力的自己。", seal: "值得肯定" },
+        { title: "突破", body: "每個挑戰都是成長的機會，\n加油，你一定辦得到！", seal: "旗開得勝" },
+        { title: "休息", body: "工作再忙也要記得吃午餐，\n中午小歇一下，下午更有精神。", seal: "養精蓄銳" },
+        { title: "圓滿", body: "願您今天的每項工作，\n都能順順利利、圓滿完成。", seal: "圓滿順利" }
+      ],
+      holiday: [
+        { title: "平安", body: "放下平日的忙碌與疲憊，\n好好休息，享受自在的時光。", seal: "平安喜樂" },
+        { title: "順心", body: "祝福您與家人身體健康，\n週末愉快，萬事勝意。", seal: "闔家平安" },
+        { title: "放鬆", body: "今天不設鬧鐘，\n泡杯喜歡的飲品，享受安靜早晨。", seal: "愜意時光" },
+        { title: "愉快", body: "無論出門散心還是在家休息，\n都祝您度過美好的一天。", seal: "週末愉快" },
+        { title: "安康", body: "連假出遊注意天氣與交通安全，\n和家人好好相聚，留下好回憶。", seal: "佳節安康" },
+        { title: "喜樂", body: "願這份溫暖的祝福，\n陪您度過每個平凡又幸福的日子。", seal: "健康喜樂" },
+        { title: "幸福", body: "平日辛苦了！\n週末睡到自然醒，充飽電量再出發。", seal: "自在幸福" },
+        { title: "吉祥", body: "心懷感恩，事事吉祥，\n願好運與健康常伴您左右。", seal: "萬事吉祥" },
+        { title: "團圓", body: "家人閒坐，燈火可親，\n這就是人間最溫暖的幸福。", seal: "闔家團圓" },
+        { title: "出遊", body: "出門走走換換心情，\n注意行車安全，滿載快樂回家。", seal: "旅途平安" },
+        { title: "悠閒", body: "週末慢步調，\n聽聽音樂、看看書，好不愜意。", seal: "悠閒自在" },
+        { title: "充電", body: "好好休息不是浪費時間，\n而是為了走更長遠的路。", seal: "充飽電力" },
+        { title: "相聚", body: "和老朋友喝杯茶聊聊天，\n簡單的相聚最療癒人心。", seal: "敘舊愉快" },
+        { title: "美食", body: "辛苦了一週，\n週末就用一頓喜歡的好料犒賞自己！", seal: "大快朵頤" },
+        { title: "晨間", body: "假日的早晨特別安靜，\n深吸一口新鮮空氣，好舒服。", seal: "假日安好" },
+        { title: "收心", body: "享受完美好的假期，\n晚上早點休息，迎接新的一週。", seal: "元氣蓄滿" },
+        { title: "佳節", body: "祝福您佳節愉快，\n心想事成，福壽安康。", seal: "佳節愉快" },
+        { title: "暖心", body: "不管距離多遠，\n真誠的祝福永遠都在。", seal: "祝福常伴" },
+        { title: "樂活", body: "把日子過成自己喜歡的樣子，\n平淡中也有滿滿小確幸。", seal: "樂活人生" },
+        { title: "好夢", body: "週末夜好好放鬆，\n今晚睡個好覺，明天更精彩。", seal: "安穩好眠" }
+      ],
+      blessing: [
+        { title: "納福", body: "五福臨門，吉祥如意，\n願您家宅平安、福氣綿延。", seal: "五福臨門" },
+        { title: "順遂", body: "大吉大利，萬事順遂，\n心想事成，好運天天報到。", seal: "大吉大利" },
+        { title: "長青", body: "松柏長青，精神矍鑠，\n祝福長輩身體硬朗、笑口常開。", seal: "福壽康寧" },
+        { title: "安泰", body: "四季平安，身心安泰，\n一切災厄遠離，好運常伴。", seal: "四季平安" },
+        { title: "興隆", body: "和氣生財，日進斗金，\n祝您事業順利、客源廣進。", seal: "財源廣進" },
+        { title: "喜氣", body: "喜上眉梢，好消息不斷，\n今天一定會發生開心的事！", seal: "喜事連連" },
+        { title: "圓滿", body: "人圓事圓處處圓，\n願您所盼之事皆得圓滿。", seal: "圓圓滿滿" },
+        { title: "順利", body: "一帆風順，事事稱心，\n前路光明平坦無礙。", seal: "一帆風順" },
+        { title: "好運", body: "好運常相伴，驚喜天天有，\n做什麼都順順利利！", seal: "好運當頭" },
+        { title: "康泰", body: "無病無痛就是富貴，\n祝您天天神清氣爽、體力充沛。", seal: "健康康泰" },
+        { title: "如意", body: "萬事如意，百無禁忌，\n每天都像過年一樣開心。", seal: "萬事如意" },
+        { title: "平安", body: "出入平安，貴人扶持，\n走到哪裡都有好人緣。", seal: "人緣滿滿" },
+        { title: "祥瑞", body: "紫氣東來，祥瑞盈門，\n祝福您全家福星高照。", seal: "祥瑞盈門" },
+        { title: "豐收", body: "耕耘必有收穫，\n祝您今年收穫滿滿、成就非凡。", seal: "五穀豐登" },
+        { title: "歡喜", body: "歡歡喜喜過日子，\n少煩少惱，多福多壽。", seal: "多福多壽" },
+        { title: "舒心", body: "願您每天醒來都舒心，\n每晚睡去都安心。", seal: "舒心安心" },
+        { title: "順風", body: "順風順水順財神，\n今天好運全部屬於您！", seal: "順風順水" },
+        { title: "長久", body: "平安長久，幸福長久，\n友情與健康都長長久久。", seal: "長長久久" },
+        { title: "高照", body: "吉星高照，萬事亨通，\n煩惱隨風散，快樂留心頭。", seal: "吉星高照" },
+        { title: "迎春", body: "心裡有春天，\n什麼季節都能開出希望之花。", seal: "希望常在" }
+      ]
+    };
+
+    let currentStyle = "plaque";
+    let customPillColor = "#f25c3b";
+
+    function setPillColor(hex, btn) {
+      customPillColor = hex;
+      document.getElementById("pillColorPicker").value = hex;
+      document.querySelectorAll("#pillColorField .swatch").forEach(s => s.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      draw();
+    }
+
+    function setCustomPillColor(hex) {
+      customPillColor = hex;
+      document.querySelectorAll("#pillColorField .swatch").forEach(s => s.classList.remove("active"));
+      draw();
+    }
+    let bgImg = null;
+    const cv = document.getElementById("cv");
+    const ctx = cv.getContext("2d");
+
+    function getNearestSolarTerm() {
+      const now = new Date();
+      const val = (now.getMonth() + 1) * 100 + now.getDate();
+      let current = SOLAR_TERMS[SOLAR_TERMS.length - 1];
+      let next = SOLAR_TERMS[0];
+      for (let i = 0; i < SOLAR_TERMS.length; i++) {
+        const sv = SOLAR_TERMS[i].m * 100 + SOLAR_TERMS[i].d;
+        if (val >= sv) {
+          current = SOLAR_TERMS[i];
+          next = SOLAR_TERMS[(i + 1) % SOLAR_TERMS.length];
+        }
+      }
+      return { current, next, now };
+    }
+
+    function initSolarBanner() {
+      const { current, next, now } = getNearestSolarTerm();
+      const weeks = ["週日","週一","週二","週三","週四","週五","週六"];
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")} ${weeks[now.getDay()]}`;
+      document.getElementById("solarBanner").textContent = `📅 今日 ${dateStr}｜節氣：${current.name}（下一個：${next.name} ${next.m}/${next.d}）`;
+      document.getElementById("tagInput").value = `${dateStr}・${current.name}`;
+    }
+
+    function applyAutoSolarText() {
+      const { current, now } = getNearestSolarTerm();
+      const weeks = ["週日","週一","週二","週三","週四","週五","週六"];
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")} ${weeks[now.getDay()]}`;
+      document.getElementById("tagInput").value = `${dateStr}・${current.name}`;
+      document.getElementById("titleInput").value = current.name;
+      document.getElementById("bodyInput").value = current.body;
+      document.getElementById("sealInput").value = current.seal;
+      draw();
+    }
+
+    async function fetchWeatherText() {
+      const tag = document.getElementById("tagInput");
+      const old = tag.value;
+      tag.value = "查詢台中即時天氣中...";
+      try {
+        const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=24.1477&longitude=120.6736&current=temperature_2m,weather_code&timezone=Asia%2FTaipei");
+        const data = await res.json();
+        const codeMap = { 0:"晴朗", 1:"大致晴朗", 2:"局部多雲", 3:"陰天", 45:"有霧", 51:"毛毛雨", 53:"小雨", 61:"小雨", 63:"中雨", 65:"大雨", 80:"陣雨", 95:"雷雨" };
+        const desc = codeMap[data.current.weather_code] || "舒適";
+        const temp = Math.round(data.current.temperature_2m);
+        const now = new Date();
+        const dStr = `${now.getMonth()+1}/${now.getDate()}`;
+        tag.value = `${dStr} 台中・${desc} ${temp}°C`;
+        draw();
+      } catch (e) {
+        tag.value = old;
+        alert("暫時無法取得天氣，請確認網路連線。");
+      }
+    }
+
+    document.getElementById("bgFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { bgImg = img; draw(); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    function clearBg() {
+      bgImg = null;
+      document.getElementById("bgFile").value = "";
+      draw();
+    }
+
+    function updateFadeVal() {
+      const v = document.getElementById("fadeSlider").value;
+      document.getElementById("fadeVal").textContent = v + "%";
+    }
+
+    function setStyle(s, btn) {
+      currentStyle = s;
+      document.querySelectorAll("#styleBtns .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      const slider = document.getElementById("fadeSlider");
+      if (s === "paper") slider.value = 72;
+      else if (s === "plaque") slider.value = 38;
+      else slider.value = 0; // scenic, magazine, tilt default to 0% fade so AI images shine!
+      updateFadeVal();
+      draw();
+    }
+
+    function pickQuote() {
+      const list = QUOTES[document.getElementById("quoteCat").value];
+      const q = list[Math.floor(Math.random() * list.length)];
+      document.getElementById("titleInput").value = q.title;
+      document.getElementById("bodyInput").value = q.body;
+      document.getElementById("sealInput").value = q.seal;
+      draw();
+    }
+
+    function pickRandomAny() {
+      const cats = Object.keys(QUOTES);
+      const cat = cats[Math.floor(Math.random() * cats.length)];
+      document.getElementById("quoteCat").value = cat;
+      pickQuote();
+    }
+
+    function drawCoverImage(img) {
+      const ir = img.width / img.height;
+      let sw = img.width, sh = img.height, sx = 0, sy = 0;
+      if (ir > 1) { sw = img.height; sx = (img.width - sw) / 2; }
+      else { sh = img.width; sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 1080, 1080);
+    }
+
+    function drawPaperBg() {
+      const g = ctx.createLinearGradient(0, 0, 1080, 1080);
+      g.addColorStop(0, "#f5efe1");
+      g.addColorStop(0.5, "#ede2c8");
+      g.addColorStop(1, "#e2d1ae");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1080, 1080);
+      ctx.save();
+      ctx.globalAlpha = 0.04;
+      for (let i = 0; i < 600; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#6b5438" : "#ffffff";
+        ctx.fillRect(Math.random() * 1080, Math.random() * 1080, 3, 2);
+      }
+      ctx.restore();
+    }
+
+    function drawVerticalText(text, x, y, fontSize, lineHeight, fill, shadow) {
+      ctx.font = `700 ${fontSize}px "DFKai-SB", "BiauKai", "PMingLiU", serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if (shadow) {
+        ctx.shadowColor = shadow.color;
+        ctx.shadowBlur = shadow.blur;
+        ctx.shadowOffsetX = shadow.x || 0;
+        ctx.shadowOffsetY = shadow.y || 4;
+      }
+      ctx.fillStyle = fill;
+      text.split("").forEach((ch, idx) => ctx.fillText(ch, x, y + idx * lineHeight));
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawTag(tag, x, y, align, darkText) {
+      if (!tag) return;
+      ctx.save();
+      ctx.font = `700 28px "Microsoft JhengHei", sans-serif`;
+      const tw = ctx.measureText(tag).width;
+      const pw = tw + 44;
+      const rx = align === "center" ? x - pw / 2 : x;
+      ctx.fillStyle = darkText ? "rgba(92,52,22,0.12)" : "rgba(0,0,0,0.42)";
+      roundRect(rx, y, pw, 52, 26);
+      ctx.fill();
+      ctx.fillStyle = darkText ? "#5c3416" : "#fff8e8";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(tag, rx + pw / 2, y + 27);
+      ctx.restore();
+    }
+
+    function drawOutlinedText(text, x, y, font, fill, strokeColor, lineWidth) {
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.miterLimit = 2;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.strokeText(text, x, y);
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function draw() {
+      const tag = document.getElementById("tagInput").value.trim();
+      const title = document.getElementById("titleInput").value.trim() || "早安";
+      const lines = document.getElementById("bodyInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const seal = document.getElementById("sealInput").value.trim().slice(0, 4);
+      const sign = document.getElementById("signInput").value.trim();
+      const fadePct = parseInt(document.getElementById("fadeSlider").value, 10) / 100;
+      const colorMode = document.getElementById("titleColorSel").value;
+      const posMode = document.getElementById("posSel").value;
+
+      const tColor = colorMode === "red" ? "#d92b2b" : colorMode === "dark" ? "#3b2314" : "#f7d47c";
+      const sColor = colorMode === "dark" ? "rgba(255,255,255,0.9)" : "#ffffff";
+
+      ctx.clearRect(0, 0, 1080, 1080);
+      if (bgImg) {
+        drawCoverImage(bgImg);
+        if (fadePct > 0) {
+          ctx.fillStyle = `rgba(252, 248, 238, ${fadePct.toFixed(2)})`;
+          ctx.fillRect(0, 0, 1080, 1080);
+        }
+      } else {
+        drawPaperBg();
+      }
+
+      if (currentStyle === "plaque") {
+        drawTag(tag, 86, 86, "left", true);
+
+        ctx.save();
+        ctx.shadowColor = "rgba(38, 20, 6, 0.38)";
+        ctx.shadowBlur = 26;
+        ctx.shadowOffsetX = 10;
+        ctx.shadowOffsetY = 16;
+        const wg = ctx.createLinearGradient(710, 0, 950, 0);
+        wg.addColorStop(0, "#7d451d");
+        wg.addColorStop(0.5, "#5a2e10");
+        wg.addColorStop(1, "#7d451d");
+        ctx.fillStyle = wg;
+        roundRect(710, 90, 236, 780, 20);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(245, 207, 120, 0.6)";
+        ctx.lineWidth = 3;
+        roundRect(728, 108, 200, 744, 14);
+        ctx.stroke();
+
+        const tChars = title.slice(0, 4);
+        const fs = tChars.length <= 2 ? 136 : tChars.length === 3 ? 104 : 84;
+        const lh = tChars.length <= 2 ? 185 : tChars.length === 3 ? 140 : 112;
+        const startY = tChars.length <= 2 ? 290 : 220;
+        drawVerticalText(tChars, 828, startY, fs, lh, "#f7d47c", { color: "rgba(30,12,0,0.65)", blur: 8, y: 5 });
+
+        lines.slice(0, 3).forEach((ln, idx) => {
+          drawVerticalText(ln, 480 - idx * 102, 230, 56, 68, "#2b1d12", { color: "rgba(255,255,255,0.6)", blur: 6, y: 1 });
+        });
+
+        if (seal) {
+          ctx.fillStyle = "rgba(252, 248, 238, 0.85)";
+          ctx.strokeStyle = "#8a4236";
+          ctx.lineWidth = 3;
+          roundRect(96, 670, 72, 270, 12);
+          ctx.fill();
+          ctx.stroke();
+          drawVerticalText(seal, 132, 724, 38, 56, "#8a4236", null);
+        }
+
+      } else if (currentStyle === "scenic") {
+        drawTag(tag, 540, 68, "center", false);
+        const vg = ctx.createLinearGradient(0, 460, 0, 1080);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, bgImg ? "rgba(0,0,0,0.68)" : "rgba(45,32,18,0.45)");
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 460, 1080, 620);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = "#fff8e8";
+        ctx.font = `900 156px "DFKai-SB", "BiauKai", serif`;
+        ctx.fillText(title, 540, 740);
+        ctx.font = `700 48px "Microsoft JhengHei", sans-serif`;
+        lines.slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, 540, 868 + idx * 66));
+        ctx.shadowColor = "transparent";
+
+      } else if (currentStyle === "magazine") {
+        // 類似長輩群組第二張圖：白邊描邊立體字 + 上下錯落活潑排版
+        drawTag(tag, 540, 62, "center", false);
+        const topY = posMode === "bottom" ? 590 : 190;
+        const botY = posMode === "top" ? 420 : 810;
+
+        // 上方大標題（粗白邊描邊，非常醒目不吃背景）
+        const titleFont = `900 ${title.length <= 2 ? 158 : title.length === 3 ? 136 : 112}px "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif`;
+        const mainFill = colorMode === "gold" ? "#d92b2b" : tColor;
+        drawOutlinedText(title, 540, topY, titleFont, mainFill, "#ffffff", 22);
+
+        // 下方內文：整齊置中多行排列，避免長句重疊
+        const subFill = colorMode === "dark" ? "#3b2314" : "#fff8e8";
+        const subStroke = colorMode === "dark" ? "rgba(255,255,255,0.9)" : "#3a1f10";
+        const showLines = lines.slice(0, 3);
+        const lineGap = 78;
+        const startBotY = botY - ((showLines.length - 1) * lineGap) / 2;
+        showLines.forEach((ln, idx) => {
+          const fs = ln.length > 14 ? 42 : ln.length > 10 ? 48 : 54;
+          drawOutlinedText(ln, 540, startBotY + idx * lineGap, `800 ${fs}px "Microsoft JhengHei", sans-serif`, subFill, subStroke, 10);
+        });
+
+        if (seal) {
+          ctx.save();
+          ctx.fillStyle = "#c9302c";
+          roundRect(86, 86, 128, 56, 12);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = `700 28px "Microsoft JhengHei", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(seal, 150, 115);
+          ctx.restore();
+        }
+
+      } else if (currentStyle === "tilt") {
+        // 微傾小卡標籤 + 圓角膠囊標題（自動依文字寬度延伸卡片，絕不超出白底）
+        const showLines = lines.slice(0, 3);
+        const bodyFontSize = showLines.some(l => l.length > 13) ? 34 : 38;
+        ctx.font = `800 ${bodyFontSize}px "Microsoft JhengHei", sans-serif`;
+        const maxLineW = showLines.reduce((m, ln) => Math.max(m, ctx.measureText(ln).width), 0);
+        const cardW = Math.max(520, Math.min(820, maxLineW + 96));
+        const cardH = Math.max(380, 220 + showLines.length * 58 + (seal ? 44 : 10));
+        const halfW = cardW / 2;
+        const halfH = cardH / 2;
+
+        const cx = posMode === "top" ? 540 : 540;
+        const cy = posMode === "top" ? 360 : posMode === "bottom" ? 700 : 520;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.10); // 微傾約 -6 度
+
+        // 白色圓角小卡陰影
+        ctx.shadowColor = "rgba(0,0,0,0.22)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        roundRect(-halfW, -halfH, cardW, cardH, 42);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        // 自選圓角膠囊標題底
+        const pillW = Math.min(cardW - 100, 360);
+        ctx.fillStyle = customPillColor;
+        roundRect(-pillW / 2, -halfH + 44, pillW, 100, 24);
+        ctx.fill();
+
+        // 膠囊內標題文字
+        ctx.fillStyle = "#fff9e6";
+        ctx.font = `900 ${title.length <= 2 ? 70 : 52}px "Microsoft JhengHei", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(title, 0, -halfH + 95);
+
+        // 內文（微傾跟隨卡片，自動適應寬度）
+        ctx.fillStyle = "#2d3139";
+        ctx.font = `800 ${bodyFontSize}px "Microsoft JhengHei", sans-serif`;
+        const bodyStartY = -halfH + 196;
+        showLines.forEach((ln, idx) => {
+          ctx.fillText(ln, 0, bodyStartY + idx * 58);
+        });
+
+        // 底部小印章
+        if (seal) {
+          ctx.fillStyle = "#8a4236";
+          ctx.font = `700 26px "Microsoft JhengHei", sans-serif`;
+          ctx.fillText(seal, 0, halfH - 36);
+        }
+        ctx.restore();
+
+        drawTag(tag, 540, 68, "center", false);
+
+      } else {
+        ctx.strokeStyle = "rgba(122, 86, 48, 0.35)";
+        ctx.lineWidth = 3;
+        roundRect(64, 64, 952, 952, 24);
+        ctx.stroke();
+
+        drawTag(tag, 540, 140, "center", true);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#5c3416";
+        ctx.font = `900 132px "DFKai-SB", "BiauKai", serif`;
+        ctx.fillText(title, 540, 360);
+
+        ctx.fillStyle = "#2f2419";
+        ctx.font = `700 50px "DFKai-SB", "BiauKai", serif`;
+        lines.forEach((ln, idx) => ctx.fillText(ln, 540, 520 + idx * 80));
+
+        if (seal) {
+          ctx.strokeStyle = "#8a4236";
+          ctx.lineWidth = 4;
+          roundRect(450, 790, 180, 68, 10);
+          ctx.stroke();
+          ctx.fillStyle = "#8a4236";
+          ctx.font = `800 32px "DFKai-SB", "BiauKai", serif`;
+          ctx.fillText(seal, 540, 836);
+        }
+      }
+
+      if (sign) {
+        ctx.font = `600 26px Arial, "Microsoft JhengHei", sans-serif`;
+        ctx.textAlign = "right";
+        ctx.fillStyle = (currentStyle === "scenic") ? "rgba(255,255,255,0.75)" : "rgba(60,42,24,0.52)";
+        ctx.fillText(sign, 1016, 1030);
+      }
+    }
+
+    function downloadPNG() {
+      cv.toBlob((blob) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `qio-morning-${new Date().toISOString().slice(0,10)}.png`;
+        a.click();
+      }, "image/png");
+    }
+
+    initSolarBanner();
+    draw();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

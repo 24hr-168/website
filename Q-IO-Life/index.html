@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q-IO生活平台</title>
+  <style>
+    :root {
+      --bg-oat: #fcfbfa;
+      --bg-card: #ffffff;
+      --bg-soft: #f6f4f0;
+      --text-main: #2d3139;
+      --text-sub: #666d7a;
+      --border-soft: #e6e2da;
+      --macaron-mint: #d9f2e6;
+      --macaron-mint-text: #1e6b48;
+      --macaron-peach: #fde5d8;
+      --macaron-peach-text: #944420;
+      --macaron-lavender: #ebe6fa;
+      --macaron-lavender-text: #4c3b8c;
+      --macaron-lemon: #fcf3cf;
+      --macaron-lemon-text: #7d6314;
+      --macaron-sky: #dceefb;
+      --macaron-sky-text: #1f5c87;
+      --accent-primary: #3b7a6b;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-sm: 0 2px 8px rgba(45, 49, 57, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-oat);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-logo {
+      background: var(--macaron-mint);
+      color: var(--macaron-mint-text);
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+    .brand-title { font-size: 1.1rem; font-weight: 700; }
+    .version-tag {
+      background: var(--macaron-lavender);
+      color: var(--macaron-lavender-text);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .key-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-soft);
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+    .key-bar label { font-size: 0.82rem; font-weight: 600; color: var(--text-sub); }
+    .key-input {
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      width: 210px;
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-sm:hover { background: var(--bg-soft); }
+    .btn-danger {
+      background: var(--macaron-peach);
+      color: var(--macaron-peach-text);
+      border-color: transparent;
+    }
+
+    .key-status {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--macaron-lemon);
+      color: var(--macaron-lemon-text);
+    }
+    .key-status.ready {
+      background: var(--macaron-mint);
+      color: var(--macaron-mint-text);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .full-width { grid-column: 1 / -1; }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+      .key-input { width: 160px; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--border-soft);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .pill { font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+    .pill-mint { background: var(--macaron-mint); color: var(--macaron-mint-text); }
+    .pill-peach { background: var(--macaron-peach); color: var(--macaron-peach-text); }
+    .pill-lavender { background: var(--macaron-lavender); color: var(--macaron-lavender-text); }
+    .pill-sky { background: var(--macaron-sky); color: var(--macaron-sky-text); }
+    .pill-lemon { background: var(--macaron-lemon); color: var(--macaron-lemon-text); }
+
+    .helper-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .helper-grid { grid-template-columns: 1fr; } }
+
+    .weather-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .weather-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .weather-chip.active {
+      background: var(--macaron-sky);
+      color: var(--macaron-sky-text);
+      border-color: #b4d8f2;
+      font-weight: 700;
+    }
+    .weather-chip .remove-btn {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-left: 4px;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+    .weather-detail {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .weather-temp { font-size: 1.5rem; font-weight: 800; color: var(--accent-primary); }
+
+    .map-result {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .map-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .entry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 540px) { .entry-grid { grid-template-columns: 1fr; } }
+    .entry-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: transform 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .entry-box:hover { transform: translateY(-2px); border-color: var(--accent-primary); }
+    .entry-box strong { font-size: 0.92rem; }
+    .entry-box span { font-size: 0.78rem; color: var(--text-sub); }
+
+    .btn-block {
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-block:hover { background: var(--macaron-mint); color: var(--macaron-mint-text); }
+
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      background: var(--macaron-sky);
+      color: var(--macaron-sky-text);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .model-row { display: flex; gap: 8px; align-items: center; font-size: 0.82rem; }
+    .model-select {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      font-size: 0.82rem;
+    }
+    .chat-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 180px;
+      max-height: 280px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+    .input-row { display: flex; gap: 8px; }
+    .text-area {
+      flex: 1;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      resize: vertical;
+      min-height: 56px;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .embed-box { display: none; }
+    .embed-box.active { display: flex; }
+    .embed-frame { width: 100%; height: 620px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: #fff; }
+
+    footer { text-align: center; padding: 16px; font-size: 0.8rem; color: var(--text-sub); }
+  </style>
+  <meta name="application-name" content="Q-IO生活平台" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Q-IO生活平台" />
+  <meta name="theme-color" content="#d9f2e6" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">Q-IO</span>
+      <span class="brand-title">萬用複合工作台</span>
+      <span class="version-tag">v6.4 純淨直連版</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 頂部通欄：工地出門小幫手 -->
+    <section class="card full-width">
+      <div class="card-header">
+        <div class="card-title">🌤️ 工地出門小幫手（免金鑰即時天氣 & 地圖連結產生器）</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <a href="qio-morning-card.html" onclick="return openEmbed(event, 'qio-morning-card.html', '早安圖卡獨立版（194組詞庫・台中天氣・5種排版）')" class="btn-sm" style="background:var(--macaron-peach); color:var(--macaron-peach-text); border-color:transparent;">🌅 呼叫早安圖卡（獨立版）</a>
+          <span class="pill pill-lemon">0 元免金鑰</span>
+        </div>
+      </div>
+      <div class="helper-grid">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="citySearchInput" class="key-input" style="flex:1; width:auto;" placeholder="新增查詢地點，例如：豐原、太平、竹山..." />
+            <button type="button" class="btn-primary" id="addCityBtn" style="padding:6px 14px;">＋新增地點</button>
+          </div>
+          <div id="weatherChips" class="weather-chips"></div>
+          <div id="weatherDetail" class="weather-detail"><span>載入天氣資料中...</span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="mapAddressInput" class="key-input" style="flex:1; width:auto;" placeholder="輸入工地地址或案場名稱..." />
+            <button type="button" class="btn-primary" id="genMapBtn" style="padding:6px 14px;">📍 產生連結</button>
+          </div>
+          <div id="mapResult" class="map-result"><span style="color:var(--text-sub);">輸入任何地址後，一鍵產生可貼進萬用手冊的地圖連結與即時導航按鈕。</span></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:2px;">
+            <button type="button" class="btn-sm" style="background:var(--macaron-sky); color:var(--macaron-sky-text); border-color:transparent;" onclick="openEmbed(null, 'https://embed.windy.com/embed2.html?lat=24.2747&lon=120.7797&detailLat=24.2747&detailLon=120.7797&width=650&height=450&zoom=9&level=surface&overlay=radar&product=radar&menu=&message=&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=default&metricTemp=default&radarRange=-1', 'Windy 即時雷達回波與雲圖（台中／石岡）')">🌧️ Windy 雷達回波圖（內嵌）</button>
+            <a href="https://1968.freeway.gov.tw/" target="_blank" rel="noopener noreferrer" class="btn-sm">🛣️ 新分頁開 1968 即時路況</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 左上：工地進度 & 萬用手冊入口 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">📋 工地進度 & 萬用手冊入口</div>
+        <span class="pill pill-mint">石材工程 / 帳務</span>
+      </div>
+      <div class="entry-grid">
+        <a href="qio-datenote.html" class="entry-box" onclick="return openEmbed(event, 'qio-datenote.html', '萬用日曆與工地日誌')">
+          <strong>📅 萬用日曆 / 日誌</strong><span>開啟 qio-datenote.html</span>
+        </a>
+        <a href="qio-datenote.html#calc" class="entry-box" onclick="return openEmbed(event, 'qio-datenote.html', '石材才數與收支計算')">
+          <strong>🧮 才數 & 收支雙算</strong><span>長×寬÷900 / 廠商對帳</span>
+        </a>
+        <a href="#sync-note" class="entry-box" onclick="loadLocalManualData(); return false;">
+          <strong>🔄 讀取本機手冊資料</strong><span>帶入瀏覽器暫存紀錄給 AI</span>
+        </a>
+        <a href="qio-morning-card.html" class="entry-box" onclick="return openEmbed(event, 'qio-morning-card.html', '早安圖卡獨立版（194組詞庫・台中天氣・5種排版）')" style="background:var(--macaron-peach); border-color:#f2ccb8;">
+          <strong>🌅 早安圖卡（獨立版）</strong><span>194組詞庫・台中天氣・5種排版</span>
+        </a>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="qio-datenote.html" target="_blank" class="btn-block" style="flex:1; min-width:140px;">↗ 全螢幕萬用手冊</a>
+        <button type="button" class="btn-block" style="flex:1; min-width:140px;" onclick="openEmbed(null, 'qio-datenote.html', '萬用手冊內嵌視窗')">📥 內嵌萬用手冊</button>
+        <a href="qio-morning-card.html" target="_blank" class="btn-block" style="flex:1; min-width:140px;">↗ 全螢幕早安圖卡</a>
+        <button type="button" class="btn-block" style="flex:1; min-width:140px;" onclick="openEmbed(null, 'qio-morning-card.html', '早安圖卡獨立版（194組詞庫・台中天氣・5種排版）')">📥 內嵌早安圖卡</button>
+      </div>
+    </section>
+
+    <!-- 右上：Gemini 快捷打包助理 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">✨ Gemini 快捷打包助理</div>
+        <span class="pill pill-sky">免金鑰・直連 Gemini</span>
+      </div>
+      <div class="quick-prompts">
+        <button type="button" class="chip-btn" onclick="setPrompt('請幫我把以下零碎的工地現場紀錄，整理成條列式的今日工地日誌與廠商對帳摘要：
+')">🏗️ 工地筆記整理</button>
+        <button type="button" class="chip-btn" onclick="setPrompt('請幫我核對以下石材才數計算（長×寬÷900）與數量明細，檢查有無算錯或漏項：
+')">🧮 才數邏輯校對</button>
+        <button type="button" class="chip-btn" onclick="setPrompt('請用白話文幫我拆解這條法條的構成要件、但書例外與考試重點：\n')">⚖️ 法條白話摘要</button>
+        <button type="button" class="chip-btn" style="background:var(--macaron-peach); color:var(--macaron-peach-text);" onclick="setPrompt('請幫我生成一張圖片，設定如下（你只需修改【】內的文字即可）：\n\n【主題畫面】：（填入你要畫的內容，例如：溫馨的咖啡杯與筆記本／無字背景貼紙／石岡落羽松步道）\n【視覺風格】：極簡插畫 / 溫暖手繪 / 寫實攝影 / 莫蘭迪柔和色系\n【色調與背景】：暖米白燕麥色背景 (#fcfbfa)，低飽和柔和馬卡龍色系點綴，不要黑色背景、不要過於刺眼\n【構圖與比例】：16:9 橫式（或 1:1 貼紙正方形 / 9:16 手機直式），主體居中、四周留白方便後續加字\n【文字與禁區】：完全不要出現任何文字、浮水印、雜亂背景或扭曲手指\n【光影質感】：柔和自然窗光、乾淨通透、高質感細節\n')">🎨 Gemini 生圖（自帶設定）</button>
+        <button type="button" class="chip-btn" style="background:var(--macaron-lemon); color:var(--macaron-lemon-text);" onclick="setPrompt('請幫我生成一張無字早安圖卡底圖，設定如下（只需修改【】內容）：\n\n【主題畫面】：（例如：晨光中的桂花窗台與熱咖啡／石岡落羽松步道／微笑的太陽與柔和雲朵）\n【視覺風格】：溫馨治癒水彩插畫風 / 柔和厚塗繪本質感\n【色調與背景】：暖米白與柔奶油色系，明亮溫暖，不要黑色或深暗背景\n【構圖與比例】：9:16 手機直式滿版，畫面留出 40% 以上乾淨柔和的留白空間，方便我自己後續壓上早安文字與天氣\n【文字與禁區】：絕對不要出現任何文字、英文字母、日期、數字或浮水印\n【光影質感】：柔和清晨陽光灑落、空氣感通透\n')">🌅 無字早安圖卡底圖</button>
+        <button type="button" class="chip-btn" style="background:var(--macaron-lavender); color:var(--macaron-lavender-text);" onclick="setPrompt('請幫我生成一張 YouTube 靜態敘事插圖，設定如下（只需修改【】內容）：\n\n【主題畫面】：（例如：書桌上的法典與天秤／房產與建築藍圖概念／兩人在咖啡館討論合約的簡約場景）\n【視覺風格】：扁平向量資訊圖表插畫 / 現代雜誌編輯插畫風，線條俐落、知性沉穩\n【色調與背景】：暖燕麥色底 (#fcfbfa) 搭配莫蘭迪鼠尾草綠、霧灰藍與柔和暖杏色點綴，高易讀性、不刺眼\n【構圖與比例】：16:9 橫式滿版（YouTube 影片比例），主體集中於畫面右側或中央，左側預留視覺呼吸空間方便搭配字幕或重點字卡\n【文字與禁區】：不要生成任何文字、亂碼標籤或浮水印，保持畫面乾淨專業\n')">🎬 YT 靜態敘事插圖</button>
+        <button type="button" class="chip-btn" style="background:var(--macaron-mint); color:var(--macaron-mint-text);" onclick="setPrompt('請幫我生成一張微縮卡通模型風圖片，設定如下（只需修改【】內容）：\n\n【主題畫面】：（例如：迷你石岡 0 蛋月台小火車場景／迷你工地與石材測量師小人／桌上的微型咖啡屋與小盆栽）\n【視覺風格】：3D 微縮景觀模型 / 黏土與霧面 PVC 公仔質感（Miniature diorama, cute chibi 3D clay toy aesthetic），移軸攝影景深效果\n【色調與背景】：暖米白乾淨無縫背景，色彩明亮柔和的馬卡龍與暖木色系，可愛療癒\n【構圖與比例】：1:1 正方形（或 16:9 橫式），等角視角（Isometric view），底座為圓角方形小平台，完整呈現迷你場景\n【文字與禁區】：不要出現任何文字、招牌亂碼、浮水印或雜亂背景\n【光影質感】：柔和攝影棚箱光、細微環境光遮蔽、乾淨清爽的立體陰影\n【English Keywords】：3D miniature diorama, isometric view, cute chibi clay toy, matte PVC vinyl figure texture, tilt-shift lens depth of field, soft studio box lighting, ambient occlusion, warm cream seamless background, pastel macaron color palette, no text, no watermark, ultra detailed, 8k\n')">🧸 微縮卡通模型風</button>
+      </div>
+      <textarea id="chatInput" class="text-area" style="min-height:175px;" placeholder="貼上石材公司資料、手冊紀錄或要問的法條重點...&#10;選好上方快捷標籤後，按下方按鈕就能自動複製並直接打開 Gemini！"></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="copyOpenGeminiBtn" class="btn-primary" style="flex:1; padding:11px 16px;">📋 複製內容並開啟 Gemini</button>
+        <button type="button" id="clearPromptBtn" class="btn-sm btn-danger" style="padding:10px 14px;">🗑️ 清空</button>
+      </div>
+      <div id="geminiStatus" style="font-size:0.82rem; color:var(--text-sub); min-height:20px;">💡 免填金鑰、不吃 API 額度，貼進你的 Gemini Plus 還能保留對話紀錄與生圖。</div>
+    </section>
+
+    <!-- 左下：Q-IO 獨立讀書中心入口 -->
+    <section class="card full-width">
+      <div class="card-header">
+        <div class="card-title">📚 Q-IO 獨立讀書中心</div>
+        <span class="pill pill-lavender">空大 11 學分 / 地政士</span>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-sub);">集中管理空大課程網址、雲端講義 PDF、YouTube 不公開連播清單與各章節打勾進度，不與工地帳務混雜。</p>
+      <div class="entry-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="entry-box"><strong>🎓 空中大學（11 學分）</strong><span>刑法分則・行政法・公平交易法・民法財產法篇</span></div>
+        <div class="entry-box"><strong>🏛️ 地政士 4 大考科</strong><span>土地法規・土地登記實務・民法概要・土地稅法規</span></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a href="qio-study.html" target="_blank" class="btn-block">↗ 全螢幕開啟讀書中心</a>
+        <button type="button" class="btn-block" onclick="openEmbed(null, 'qio-study.html', 'Q-IO 讀書中心')">📥 在下方內嵌開啟</button>
+      </div>
+    </section>
+
+    <!-- 動態內嵌模組區 -->
+    <section id="embedSection" class="card full-width embed-box">
+      <div class="card-header">
+        <div class="card-title" id="embedTitle">內嵌工具視窗</div>
+        <button type="button" class="btn-sm btn-danger" onclick="closeEmbed()">✕ 關閉內嵌視窗</button>
+      </div>
+      <iframe id="embedFrame" class="embed-frame" src=""></iframe>
+    </section>
+
+    <!-- 底部通欄：一鍵匯出 / 匯入 JSON 備份中心 -->
+    <section class="card full-width">
+      <div class="card-header">
+        <div class="card-title">💾 全站資料備份與還原中心（跨裝置同步專用）</div>
+        <span class="pill pill-mint">自動排除 API 金鑰</span>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-sub);">
+        一鍵打包此瀏覽器內所有 <strong>天氣地點</strong>、<strong>讀書中心（網址與打勾進度）</strong> 與 <strong>同網域萬用手冊紀錄</strong>，存成單一 <code>.json</code> 檔放進 OneDrive 或傳到 LINE 記事本，換手機／iPad Pro 時按匯入即可秒還原。（為保障安全，OpenRouter 金鑰絕不會寫入備份檔。）
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:var(--bg-soft); padding:10px 14px; border-radius:10px; border:1px solid var(--border-soft); font-size:0.85rem;">
+        <strong style="color:var(--text-main);">匯入模式：</strong>
+        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="radio" name="importMode" value="skip" checked />
+          <span>🛡️ <strong>僅新增不覆蓋</strong>（跳過已存在項目，最安全）</span>
+        </label>
+        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="radio" name="importMode" value="overwrite" />
+          <span>🔄 <strong>覆蓋已存在項目</strong>（用備份檔取代舊資料）</span>
+        </label>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button type="button" class="btn-primary" id="exportBackupBtn" style="padding:10px 18px;">🚀 一鍵備份純資料 → Mail / 雲端（自動加時間）</button>
+        <label class="btn-sm" style="padding:10px 16px; cursor:pointer; background:var(--macaron-sky); color:var(--macaron-sky-text); border-color:transparent;">
+          ⬆️ 選擇 JSON 檔還原（智慧不覆蓋）
+          <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;" />
+        </label>
+        <span id="backupStatus" style="font-size:0.82rem; color:var(--text-sub);"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Q-IO 個人複合工作台 v6.4（純淨直連 Gemini 版）｜ 24hr-168.com ｜ 全站免金鑰・資料僅存於本機瀏覽器
+  </footer>
+
+  <script>
+    // ===== 1. 動態城市即時天氣 =====
+    const DEFAULT_CITIES = [
+      { name: "石岡", lat: 24.2747, lon: 120.7797 },
+      { name: "草屯", lat: 23.9746, lon: 120.6844 }
+    ];
+    let savedCities = JSON.parse(localStorage.getItem("qio_weather_cities") || "null") || DEFAULT_CITIES;
+    let activeCityIdx = 0;
+    function weatherCodeText(code) {
+      const map = { 0: "☀️ 晴朗", 1: "🌤️ 大致晴朗", 2: "⛅ 局部多雲", 3: "☁️ 陰天", 45: "🌫️ 有霧", 48: "🌫️ 霜霧", 51: "🌦️ 毛毛雨", 53: "🌦️ 小雨", 55: "🌧️ 綿密細雨", 61: "🌦️ 小雨", 63: "🌧️ 中雨", 65: "🌧️ 大雨", 80: "🌦️ 陣雨", 81: "🌧️ 強陣雨", 95: "⛈️ 雷雨" };
+      return map[code] || "🌡️ 天氣更新";
+    }
+    function renderWeatherChips() {
+      const container = document.getElementById("weatherChips");
+      container.innerHTML = "";
+      savedCities.forEach((city, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "weather-chip" + (idx === activeCityIdx ? " active" : "");
+        chip.innerHTML = `<span>${city.name}</span>`;
+        chip.onclick = () => { activeCityIdx = idx; renderWeatherChips(); fetchWeather(city); };
+        if (savedCities.length > 1) {
+          const rm = document.createElement("span");
+          rm.className = "remove-btn"; rm.textContent = "✕"; rm.title = "移除地點";
+          rm.onclick = (e) => {
+            e.stopPropagation();
+            savedCities.splice(idx, 1);
+            localStorage.setItem("qio_weather_cities", JSON.stringify(savedCities));
+            activeCityIdx = Math.max(0, activeCityIdx - 1);
+            renderWeatherChips(); fetchWeather(savedCities[activeCityIdx]);
+          };
+          chip.appendChild(rm);
+        }
+        container.appendChild(chip);
+      });
+    }
+    async function fetchWeather(city) {
+      const detail = document.getElementById("weatherDetail");
+      detail.innerHTML = `<span>⏳ 正在查詢「${city.name}」即時天氣...</span>`;
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FTaipei`;
+        const res = await fetch(url); const data = await res.json(); const cur = data.current;
+        const rainProb = (data.hourly && data.hourly.precipitation_probability && data.hourly.precipitation_probability[new Date().getHours()] !== undefined) ? data.hourly.precipitation_probability[new Date().getHours()] : "--";
+        detail.innerHTML = `<div><strong>${city.name}</strong>　${weatherCodeText(cur.weather_code)}<br/><span style="font-size:0.8rem; color:var(--text-sub);">體感 ${Math.round(cur.apparent_temperature)}°C ｜ 濕度 ${cur.relative_humidity_2m}% ｜ 降雨機率 ${rainProb}%</span></div><div style="display:flex; align-items:center; gap:10px;"><span class="weather-temp">${Math.round(cur.temperature_2m)}°C</span><button type="button" class="btn-sm" onclick="fetchWeather(savedCities[activeCityIdx])">↻ 更新</button></div>`;
+      } catch (err) {
+        detail.innerHTML = `<span style="color:#944420;">⚠️ 天氣暫時無法取得（請確認網路連線）</span>`;
+      }
+    }
+    document.getElementById("addCityBtn").addEventListener("click", async () => {
+      const input = document.getElementById("citySearchInput");
+      const query = input.value.trim();
+      if (!query) return alert("請輸入想查詢的鄉鎮市區名稱！");
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=zh-TW&format=json`);
+        const data = await res.json();
+        if (!data.results || data.results.length === 0) return alert(`找不到「${query}」，建議試試相鄰的大區或加上縣市名。`);
+        const place = data.results[0];
+        const newCity = { name: place.name, lat: place.latitude, lon: place.longitude };
+        savedCities.push(newCity);
+        localStorage.setItem("qio_weather_cities", JSON.stringify(savedCities));
+        activeCityIdx = savedCities.length - 1; input.value = "";
+        renderWeatherChips(); fetchWeather(newCity);
+      } catch (err) { alert("搜尋地點失敗，請稍後再試。"); }
+    });
+    renderWeatherChips(); fetchWeather(savedCities[activeCityIdx]);
+
+    // ===== 3. 地址轉 Google 地圖 =====
+    document.getElementById("genMapBtn").addEventListener("click", () => {
+      const addr = document.getElementById("mapAddressInput").value.trim();
+      const result = document.getElementById("mapResult");
+      if (!addr) return alert("請先輸入工地地址或案場名稱！");
+      const encoded = encodeURIComponent(addr);
+      const searchUrl = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+      const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${encoded}`;
+      result.innerHTML = `<div><strong>📍 ${addr}</strong></div><div class="map-actions"><button type="button" class="btn-sm" id="copyMapUrlBtn">📋 複製地圖連結（貼手冊）</button><a href="${searchUrl}" target="_blank" class="btn-sm">🗺️ 直接看地圖</a><a href="${dirUrl}" target="_blank" class="btn-sm" style="background:var(--macaron-mint); color:var(--macaron-mint-text); border-color:transparent;">🚗 一鍵即時路況導航</a></div>`;
+      document.getElementById("copyMapUrlBtn").onclick = () => navigator.clipboard.writeText(searchUrl).then(() => alert("已複製 Google 地圖連結！"));
+    });
+
+    // ===== 4. 工地階段、內嵌視窗與讀取 =====
+    function openEmbed(e, url, title) {
+      if (e) e.preventDefault();
+      const sec = document.getElementById("embedSection");
+      document.getElementById("embedTitle").textContent = "📌 " + title;
+      document.getElementById("embedFrame").src = url;
+      sec.classList.add("active"); sec.scrollIntoView({ behavior: "smooth" });
+      return false;
+    }
+    function closeEmbed() { document.getElementById("embedFrame").src = ""; document.getElementById("embedSection").classList.remove("active"); }
+    function loadLocalManualData() {
+      const exclude = ["qio_openrouter_key", "qio_weather_cities"];
+      const keys = Object.keys(localStorage).filter((k) => !exclude.includes(k));
+      if (keys.length === 0) return alert("目前此瀏覽器尚未偵測到萬用手冊的本機儲存資料！");
+      let summary = "以下是從我本機萬用手冊讀取到的資料項目，請幫我整理重點：\n";
+      keys.forEach((k) => { const v = localStorage.getItem(k); if (v && v.length < 3000) summary += `\n【${k}】：${v}`; });
+      document.getElementById("chatInput").value = summary;
+    }
+    function setPrompt(prefix) { const box = document.getElementById("chatInput"); box.value = prefix + box.value; box.focus(); }
+
+    // ===== 4. 一鍵複製並開啟 Gemini =====
+    document.getElementById("copyOpenGeminiBtn").addEventListener("click", async () => {
+      const text = document.getElementById("chatInput").value.trim();
+      const status = document.getElementById("geminiStatus");
+      if (!text) {
+        window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
+        status.textContent = "已直接為您開啟 Gemini 網頁版！";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "✅ 已複製內容！正在開啟 Gemini，進去按貼上（Ctrl+V）即可發送。";
+      } catch (err) {
+        const temp = document.getElementById("chatInput");
+        temp.select();
+        document.execCommand("copy");
+        status.textContent = "✅ 已複製內容！正在開啟 Gemini，進去按貼上即可發送。";
+      }
+      window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("clearPromptBtn").addEventListener("click", () => {
+      document.getElementById("chatInput").value = "";
+      document.getElementById("geminiStatus").textContent = "已清空內容。";
+    });
+
+    // ===== 5. 全站 JSON 智能備份 → Mail / 雲端（自動加時間・排除金鑰） =====
+    const EXCLUDE_BACKUP_KEYS = ["qio_openrouter_key"];
+    const HUB_BACKUP_EMAIL = "shuyan5168@gmail.com";
+
+    function hubTimestamp() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`;
+    }
+
+    document.getElementById("exportBackupBtn").addEventListener("click", async () => {
+      const data = { _meta: { app: "Q-IO Hub", version: "v6.5-smart", exportedAt: new Date().toISOString() }, localStorage: {} };
+      let count = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || EXCLUDE_BACKUP_KEYS.includes(key)) continue;
+        data.localStorage[key] = localStorage.getItem(key); count++;
+      }
+      const ts = hubTimestamp();
+      const filename = `Q-IO-Backup-${ts}.json`;
+      const subject = `Q-IO全站備份_${ts}`;
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+      const file = new File([blob], filename, { type: "application/json" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: subject,
+            text: `Q-IO 全站純資料備份：${filename}`
+          });
+          document.getElementById("backupStatus").textContent = `✅ 已呼叫分享選單：${filename}（${count} 項）`;
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      const body = encodeURIComponent(`已下載 Q-IO 全站純資料備份：${filename}\n\n請將剛下載的檔案拖進附件後寄出！`);
+      setTimeout(() => {
+        window.location.href = `mailto:${HUB_BACKUP_EMAIL}?subject=${encodeURIComponent(subject)}&body=${body}`;
+      }, 400);
+      document.getElementById("backupStatus").textContent = `✅ 已下載 ${filename} 並開啟寫信視窗（${count} 項）`;
+    });
+    document.getElementById("importBackupInput").addEventListener("change", (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const entries = parsed.localStorage || parsed;
+          if (typeof entries !== "object" || entries === null) throw new Error("備份檔格式不正確");
+          const modeEl = document.querySelector('input[name="importMode"]:checked');
+          const mode = modeEl ? modeEl.value : "skip";
+          let added = 0, overwritten = 0, skipped = 0;
+          const skippedKeys = [];
+          Object.keys(entries).forEach((key) => {
+            if (key === "_meta" || EXCLUDE_BACKUP_KEYS.includes(key)) return;
+            const exists = localStorage.getItem(key) !== null;
+            const val = typeof entries[key] === "string" ? entries[key] : JSON.stringify(entries[key]);
+            if (exists && mode === "skip") { skipped++; skippedKeys.push(key); return; }
+            localStorage.setItem(key, val);
+            if (exists) overwritten++; else added++;
+          });
+          savedCities = JSON.parse(localStorage.getItem("qio_weather_cities") || "null") || DEFAULT_CITIES;
+          activeCityIdx = 0; renderWeatherChips(); fetchWeather(savedCities[activeCityIdx]);
+          const modeText = mode === "skip" ? "僅新增不覆蓋" : "覆蓋已存在項目";
+          document.getElementById("backupStatus").textContent = `✅ 模式：${modeText}｜新增 ${added} 項、覆蓋 ${overwritten} 項、跳過 ${skipped} 項`;
+          alert(`匯入完成！（${modeText}）\n• 新增：${added} 項\n• 覆蓋：${overwritten} 項\n• 跳過：${skipped} 項`);
+        } catch (err) { alert("還原失敗：" + err.message); } finally { e.target.value = ""; }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

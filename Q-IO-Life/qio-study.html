@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q-IO 獨立讀書中心（空大 11 學分 / 地政士）</title>
+  <style>
+    :root {
+      --bg-oat: #fcfbfa;
+      --bg-card: #ffffff;
+      --bg-soft: #f6f4f0;
+      --text-main: #2d3139;
+      --text-sub: #666d7a;
+      --border-soft: #e6e2da;
+      --macaron-mint: #d9f2e6;
+      --macaron-mint-text: #1e6b48;
+      --macaron-peach: #fde5d8;
+      --macaron-peach-text: #944420;
+      --macaron-lavender: #ebe6fa;
+      --macaron-lavender-text: #4c3b8c;
+      --macaron-lemon: #fcf3cf;
+      --macaron-lemon-text: #7d6314;
+      --macaron-sky: #dceefb;
+      --macaron-sky-text: #1f5c87;
+      --accent-primary: #3b7a6b;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-sm: 0 2px 8px rgba(45, 49, 57, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-oat);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .topbar {
+      max-width: 1200px;
+      margin: 0 auto 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-logo {
+      background: var(--macaron-lavender);
+      color: var(--macaron-lavender-text);
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .brand-title { font-size: 1.1rem; font-weight: 700; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .full-width { grid-column: 1 / -1; }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--border-soft);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .pill { font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+    .pill-mint { background: var(--macaron-mint); color: var(--macaron-mint-text); }
+    .pill-peach { background: var(--macaron-peach); color: var(--macaron-peach-text); }
+    .pill-lavender { background: var(--macaron-lavender); color: var(--macaron-lavender-text); }
+    .pill-sky { background: var(--macaron-sky); color: var(--macaron-sky-text); }
+    .pill-lemon { background: var(--macaron-lemon); color: var(--macaron-lemon-text); }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .countdown-grid { grid-template-columns: 1fr; }
+    }
+    .cd-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cd-label { font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
+    .cd-sub { font-size: 0.75rem; color: var(--text-sub); }
+    .cd-days { font-size: 1.35rem; font-weight: 800; color: var(--accent-primary); white-space: nowrap; }
+
+    .subject-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .subject-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .subject-name { font-weight: 700; font-size: 0.95rem; }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #e9e5dc;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent-primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+    .chapter-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .chapter-item.done span {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .link-list { display: flex; flex-direction: column; gap: 8px; }
+    .link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+    .link-item a {
+      color: var(--accent-primary);
+      font-weight: 700;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .link-item a:hover { text-decoration: underline; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], input[type="url"], select, textarea {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-main);
+    }
+    textarea { width: 100%; min-height: 110px; resize: vertical; }
+
+    .btn-sm {
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-sm:hover { background: var(--bg-soft); }
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: var(--macaron-peach);
+      color: var(--macaron-peach-text);
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-del-ch {
+      background: transparent;
+      border: none;
+      color: #a0a6b1;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0 4px;
+    }
+    .btn-del-ch:hover { color: var(--macaron-peach-text); }
+
+    footer {
+      max-width: 1200px;
+      margin: 18px auto 6px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+  </style>
+  <meta name="application-name" content="Q-IO生活平台" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Q-IO生活平台" />
+  <meta name="theme-color" content="#d9f2e6" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">Q-IO</span>
+      <span class="brand-title">📚 獨立讀書中心</span>
+      <span class="pill pill-mint">自動存本機・可隨工作台 JSON 備份</span>
+    </div>
+    <div class="row">
+      <a href="./index.html" class="btn-sm">← 返回工作台</a>
+      <button type="button" class="btn-sm" onclick="exportStudyJSON()">⬇️ 匯出讀書進度</button>
+      <label class="btn-sm" style="cursor:pointer; background:var(--macaron-sky); color:var(--macaron-sky-text); border-color:transparent;">
+        ⬆️ 匯入進度
+        <input type="file" id="importStudyFile" accept=".json,application/json" style="display:none;" />
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 頂部：關鍵時程倒數 -->
+    <section class="card full-width">
+      <div class="card-header">
+        <div class="card-title">⏳ 2027 考試與空大關鍵時程倒數</div>
+        <span class="pill pill-lemon" id="todayDatePill">今日日期</span>
+      </div>
+      <div class="countdown-grid" id="countdownGrid"></div>
+    </section>
+
+    <!-- 左側：國立空中大學（11 學分） -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">🎓 國立空中大學（公共行政學系・11 學分）</div>
+        <span class="pill pill-lavender" id="nouOverallPill">0%</span>
+      </div>
+      <div id="nouSubjects" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <!-- 右側：地政士 4 大考科 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">🏛️ 2027 地政士普考（4 大考科）</div>
+        <span class="pill pill-peach" id="landOverallPill">0%</span>
+      </div>
+      <div id="landSubjects" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <!-- 左下：常用學習網址 / 雲端講義 / YouTube 連播清單 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">🔗 常用課程網址・雲端講義・YouTube 清單</div>
+        <span class="pill pill-sky">自由新增</span>
+      </div>
+      <div class="row">
+        <input type="text" id="linkTitle" placeholder="名稱（例：臺大開放式民法）" style="flex:1; min-width:140px;" />
+        <input type="url" id="linkUrl" placeholder="網址（https://...）" style="flex:1.4; min-width:180px;" />
+        <select id="linkCat">
+          <option value="空大">空大</option>
+          <option value="地政士">地政士</option>
+          <option value="YouTube">YouTube</option>
+          <option value="講義PDF">講義PDF</option>
+        </select>
+        <button type="button" class="btn-primary" onclick="addLink()">＋新增</button>
+      </div>
+      <div class="link-list" id="linkList"></div>
+    </section>
+
+    <!-- 右下：讀書筆記與法條待辦區 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">📝 每日讀書筆記・法條疑問暫存</div>
+        <span class="pill pill-mint" id="noteSavedStatus">自動儲存</span>
+      </div>
+      <textarea id="studyNotes" placeholder="記錄今天卡住的法條、老師提醒的考點、或下次要重聽的單元時間點..."></textarea>
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <span style="font-size:0.78rem; color:var(--text-sub);">內容會即時保存在此瀏覽器的 <code>localStorage</code> 中（獨立鍵名 <code>qio_study_data</code>）。</span>
+        <button type="button" class="btn-sm" onclick="copyNotes()">📋 複製筆記</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Q-IO 獨立讀書中心 ｜ 24hr-168.com ｜ 所有進度、網址與筆記僅存於本機瀏覽器，絕不上傳伺服器
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "qio_study_data";
+
+    const DEFAULT_DATA = {
+      nou: [
+        {
+          id: "nou_crim",
+          name: "刑法分則",
+          tag: "空大・選修",
+          chapters: [
+            { text: "侵害國家法益犯罪（瀆職／妨害公務）", done: false },
+            { text: "侵害社會法益犯罪（偽造文書／公共危險）", done: false },
+            { text: "侵害個人法益：生命、身體、自由", done: false },
+            { text: "財產犯罪（竊盜／詐欺／侵占／背信）", done: false }
+          ]
+        },
+        {
+          id: "nou_admin",
+          name: "行政法",
+          tag: "空大・選修",
+          chapters: [
+            { text: "行政法基本原則與法律保留", done: false },
+            { text: "行政處分之要件、效力與撤銷廢止", done: false },
+            { text: "行政契約、行政命令與行政罰", done: false },
+            { text: "訴願與行政訴訟救濟實務", done: false }
+          ]
+        },
+        {
+          id: "nou_fair",
+          name: "公平交易法",
+          tag: "空大・選修（無實體書）",
+          chapters: [
+            { text: "限制競爭：獨占、結合與聯合行為", done: false },
+            { text: "不公平競爭：虛偽不實廣告與仿冒", done: false },
+            { text: "多層次傳銷與公平會裁罰救濟", done: false }
+          ]
+        },
+        {
+          id: "nou_civil",
+          name: "民法（財產法篇：總則、債、物權）",
+          tag: "空大・選修",
+          chapters: [
+            { text: "民法總則：法律行為、代理與消滅時效", done: false },
+            { text: "債編總論：契約成立、債務不履行", done: false },
+            { text: "債編各論：買賣、租賃與承攬", done: false },
+            { text: "物權編：所有權、共有、抵押權與地上權", done: false }
+          ]
+        }
+      ],
+      land: [
+        {
+          id: "land_law",
+          name: "土地法規",
+          tag: "地政士考科",
+          chapters: [
+            { text: "土地法（總則、地籍、地用、徵收）", done: false },
+            { text: "平均地權條例與施行細則", done: false },
+            { text: "土地徵收條例", done: false },
+            { text: "地政士法與倫理規範", done: false }
+          ]
+        },
+        {
+          id: "land_reg",
+          name: "土地登記實務",
+          tag: "地政士考科",
+          chapters: [
+            { text: "總登記與標示變更登記", done: false },
+            { text: "所有權移轉與繼承登記", done: false },
+            { text: "他項權利登記（抵押權／地上權）", done: false },
+            { text: "限制登記、塗銷與更正登記", done: false }
+          ]
+        },
+        {
+          id: "land_civil",
+          name: "民法概要與信託法概要",
+          tag: "地政士考科",
+          chapters: [
+            { text: "民法總則與債編核心考點", done: false },
+            { text: "物權編與不動產相關重點", done: false },
+            { text: "親屬編與繼承編（應繼分／特留分）", done: false },
+            { text: "信託法概要", done: false }
+          ]
+        },
+        {
+          id: "land_tax",
+          name: "土地稅法規",
+          tag: "地政士考科",
+          chapters: [
+            { text: "地價稅與田賦", done: false },
+            { text: "土地增值稅與重購退稅", done: false },
+            { text: "房地合一稅 2.0 計算重點", done: false },
+            { text: "契稅、遺產及贈與稅與工程受益費", done: false }
+          ]
+        }
+      ],
+      links: [
+        { title: "國立空中大學數位學習平台", url: "https://www.nou.edu.tw/", cat: "空大" },
+        { title: "空大教科書訂購（noucoop）", url: "https://www.noucoop.com", cat: "空大" }
+      ],
+      notes: ""
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        return {
+          nou: Array.isArray(parsed.nou) ? parsed.nou : DEFAULT_DATA.nou,
+          land: Array.isArray(parsed.land) ? parsed.land : DEFAULT_DATA.land,
+          links: Array.isArray(parsed.links) ? parsed.links : DEFAULT_DATA.links,
+          notes: typeof parsed.notes === "string" ? parsed.notes : ""
+        };
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    let state = loadData();
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // 倒數計時器
+    function renderCountdowns() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      document.getElementById("todayDatePill").textContent =
+        `今日 ${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
+
+      const targets = [
+        { label: "地政士報名開始", sub: "2027-02-23 ～ 03-04", date: "2027-02-23" },
+        { label: "2027 地政士考試", sub: "2027-06-05 ～ 06-07", date: "2027-06-05" },
+        { label: "空大期末考週", sub: "2027-06-19 ～ 06-20", date: "2027-06-19" }
+      ];
+
+      const grid = document.getElementById("countdownGrid");
+      grid.innerHTML = targets.map(t => {
+        const td = new Date(t.date + "T00:00:00");
+        const diff = Math.ceil((td - today) / (1000 * 60 * 60 * 24));
+        const txt = diff > 0 ? `倒數 ${diff} 天` : diff === 0 ? "就是今天！" : `已過 ${Math.abs(diff)} 天`;
+        return `<div class="cd-box"><div><div class="cd-label">${t.label}</div><div class="cd-sub">${t.sub}</div></div><div class="cd-days">${txt}</div></div>`;
+      }).join("");
+    }
+
+    // 渲染科目與進度
+    function calcPct(groups) {
+      let total = 0, done = 0;
+      groups.forEach(s => {
+        total += s.chapters.length;
+        done += s.chapters.filter(c => c.done).length;
+      });
+      return total === 0 ? 0 : Math.round((done / total) * 100);
+    }
+
+    function renderGroup(groupKey, containerId, pillId) {
+      const wrap = document.getElementById(containerId);
+      const list = state[groupKey];
+      document.getElementById(pillId).textContent = `總進度 ${calcPct(list)}%`;
+      wrap.innerHTML = "";
+
+      list.forEach((subj, sIdx) => {
+        const total = subj.chapters.length;
+        const done = subj.chapters.filter(c => c.done).length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        const card = document.createElement("div");
+        card.className = "subject-card";
+
+        const chHtml = subj.chapters.map((ch, cIdx) => `
+          <div class="chapter-item ${ch.done ? "done" : ""}">
+            <label>
+              <input type="checkbox" ${ch.done ? "checked" : ""} onchange="toggleChapter('${groupKey}', ${sIdx}, ${cIdx})" />
+              <span>${escapeHtml(ch.text)}</span>
+            </label>
+            <button type="button" class="btn-del-ch" title="刪除此章節" onclick="deleteChapter('${groupKey}', ${sIdx}, ${cIdx})">✕</button>
+          </div>
+        `).join("");
+
+        card.innerHTML = `
+          <div class="subject-top">
+            <div>
+              <div class="subject-name">${escapeHtml(subj.name)}</div>
+              <div style="font-size:0.74rem; color:var(--text-sub);">${escapeHtml(subj.tag)}</div>
+            </div>
+            <span class="pill pill-mint">${done}/${total}（${pct}%）</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;"></div></div>
+          <div class="chapter-list">${chHtml}</div>
+          <div class="row" style="margin-top:4px;">
+            <input type="text" id="newCh_${groupKey}_${sIdx}" placeholder="新增章節／小單元..." style="flex:1; padding:5px 8px; font-size:0.8rem;" />
+            <button type="button" class="btn-sm" onclick="addChapter('${groupKey}', ${sIdx})">＋新增</button>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function toggleChapter(groupKey, sIdx, cIdx) {
+      state[groupKey][sIdx].chapters[cIdx].done = !state[groupKey][sIdx].chapters[cIdx].done;
+      saveData();
+      renderAll();
+    }
+
+    function addChapter(groupKey, sIdx) {
+      const inp = document.getElementById(`newCh_${groupKey}_${sIdx}`);
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state[groupKey][sIdx].chapters.push({ text: txt, done: false });
+      inp.value = "";
+      saveData();
+      renderAll();
+    }
+
+    function deleteChapter(groupKey, sIdx, cIdx) {
+      state[groupKey][sIdx].chapters.splice(cIdx, 1);
+      saveData();
+      renderAll();
+    }
+
+    // 常用連結
+    function renderLinks() {
+      const box = document.getElementById("linkList");
+      if (state.links.length === 0) {
+        box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub);">尚未新增任何課程連結或雲端講義。</div>`;
+        return;
+      }
+      box.innerHTML = state.links.map((lk, idx) => `
+        <div class="link-item">
+          <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
+            <span class="pill pill-sky">${escapeHtml(lk.cat)}</span>
+            <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.title)}</a>
+          </div>
+          <button type="button" class="btn-danger" onclick="deleteLink(${idx})">刪除</button>
+        </div>
+      `).join("");
+    }
+
+    function addLink() {
+      const title = document.getElementById("linkTitle").value.trim();
+      const url = document.getElementById("linkUrl").value.trim();
+      const cat = document.getElementById("linkCat").value;
+      if (!title || !url) return alert("請同時填入名稱與網址！");
+      state.links.unshift({ title, url, cat });
+      document.getElementById("linkTitle").value = "";
+      document.getElementById("linkUrl").value = "";
+      saveData();
+      renderLinks();
+    }
+
+    function deleteLink(idx) {
+      state.links.splice(idx, 1);
+      saveData();
+      renderLinks();
+    }
+
+    // 筆記自動儲存
+    const noteEl = document.getElementById("studyNotes");
+    noteEl.value = state.notes || "";
+    noteEl.addEventListener("input", () => {
+      state.notes = noteEl.value;
+      saveData();
+      document.getElementById("noteSavedStatus").textContent = "已儲存";
+    });
+
+    function copyNotes() {
+      navigator.clipboard.writeText(noteEl.value || "").then(() => alert("已複製讀書筆記！"));
+    }
+
+    // 單獨匯出 / 匯入 JSON
+    function exportStudyJSON() {
+      const today = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Q-IO-Study-${today}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("importStudyFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed.nou || !parsed.land) throw new Error("格式不符，請選擇讀書中心匯出的 JSON 檔");
+          state = parsed;
+          noteEl.value = state.notes || "";
+          saveData();
+          renderAll();
+          alert("已成功匯入讀書進度！");
+        } catch (err) {
+          alert("匯入失敗：" + err.message);
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      renderCountdowns();
+      renderGroup("nou", "nouSubjects", "nouOverallPill");
+      renderGroup("land", "landSubjects", "landOverallPill");
+      renderLinks();
+    }
+
+    renderAll();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
