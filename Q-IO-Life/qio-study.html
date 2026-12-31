@@ -130,19 +130,59 @@
       background: var(--bg-soft);
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .subject-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .subject-name { font-weight: 700; font-size: 0.95rem; }
+    .subject-name { font-weight: 700; font-size: 0.96rem; }
+
+    /* 三個醒目快捷按鈕（結合第二個版本的優點） */
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .shortcut-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+      color: var(--text-sub);
+    }
+    .shortcut-btn:hover { transform: translateY(-1px); }
+    .shortcut-btn.active-course {
+      background: var(--macaron-peach);
+      border-color: #f3c8b3;
+      color: var(--macaron-peach-text);
+    }
+    .shortcut-btn.active-notes {
+      background: var(--macaron-sky);
+      border-color: #b8d8f0;
+      color: var(--macaron-sky-text);
+    }
+    .shortcut-btn.active-yt {
+      background: var(--macaron-mint);
+      border-color: #b4e2ca;
+      color: var(--macaron-mint-text);
+    }
+
     .progress-wrap {
       width: 100%;
       height: 8px;
@@ -262,6 +302,84 @@
     }
     .btn-del-ch:hover { color: var(--macaron-peach-text); }
 
+    /* 彈窗 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 49, 57, 0.35);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(45, 49, 57, 0.14);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-body label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .modal-body input { width: 100%; }
+    .modal-foot {
+      padding: 12px 18px;
+      background: var(--bg-soft);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* 輕量提示 Toast */
+    #toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast-msg {
+      background: #2d3139;
+      color: #fff;
+      font-size: 0.82rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      animation: toastFade 2.4s ease forwards;
+      white-space: nowrap;
+    }
+    @keyframes toastFade {
+      0% { opacity: 0; transform: translateY(10px); }
+      15% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-6px); }
+    }
+
     footer {
       max-width: 1200px;
       margin: 18px auto 6px;
@@ -270,14 +388,6 @@
       color: var(--text-sub);
     }
   </style>
-  <meta name="application-name" content="Q-IO生活平台" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Q-IO生活平台" />
-  <meta name="theme-color" content="#d9f2e6" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./favicon.png" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 </head>
 <body>
 
@@ -285,10 +395,10 @@
     <div class="brand">
       <span class="brand-logo">Q-IO</span>
       <span class="brand-title">📚 獨立讀書中心</span>
-      <span class="pill pill-mint">自動存本機・可隨工作台 JSON 備份</span>
+      <span class="pill pill-mint">詳細章節 ＋ 單科專屬三連結</span>
     </div>
     <div class="row">
-      <a href="./index.html" class="btn-sm">← 返回工作台</a>
+      <a href="qio-hub-v6.html" class="btn-sm">← 返回工作台</a>
       <button type="button" class="btn-sm" onclick="exportStudyJSON()">⬇️ 匯出讀書進度</button>
       <label class="btn-sm" style="cursor:pointer; background:var(--macaron-sky); color:var(--macaron-sky-text); border-color:transparent;">
         ⬆️ 匯入進度
@@ -325,10 +435,10 @@
       <div id="landSubjects" style="display:flex; flex-direction:column; gap:12px;"></div>
     </section>
 
-    <!-- 左下：常用學習網址 / 雲端講義 / YouTube 連播清單 -->
+    <!-- 左下：其他通用學習網址 -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">🔗 常用課程網址・雲端講義・YouTube 清單</div>
+        <div class="card-title">🔗 其他通用學習網址・官方入口</div>
         <span class="pill pill-sky">自由新增</span>
       </div>
       <div class="row">
@@ -353,14 +463,50 @@
       </div>
       <textarea id="studyNotes" placeholder="記錄今天卡住的法條、老師提醒的考點、或下次要重聽的單元時間點..."></textarea>
       <div class="row" style="justify-content:space-between; align-items:center;">
-        <span style="font-size:0.78rem; color:var(--text-sub);">內容會即時保存在此瀏覽器的 <code>localStorage</code> 中（獨立鍵名 <code>qio_study_data</code>）。</span>
+        <span style="font-size:0.78rem; color:var(--text-sub);">內容會即時保存在此瀏覽器的 <code>localStorage</code>（獨立鍵名 <code>qio_study_data</code>）。</span>
         <button type="button" class="btn-sm" onclick="copyNotes()">📋 複製筆記</button>
       </div>
     </section>
   </main>
 
+  <!-- 單科快捷連結編輯彈窗 -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:0.74rem; color:var(--text-sub);">設定單科快捷連結</div>
+          <div id="modalSubjectTitle" style="font-weight:700; font-size:0.98rem;">科目名稱</div>
+        </div>
+        <button type="button" class="btn-sm" onclick="closeEditModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label for="inputCourseUrl">📺 課程網址（空大數位學習／線上課程）</label>
+          <input type="url" id="inputCourseUrl" placeholder="https://..." />
+        </div>
+        <div>
+          <label for="inputNotesUrl">📄 雲端講義／PDF 筆記網址</label>
+          <input type="url" id="inputNotesUrl" placeholder="https://drive.google.com/..." />
+        </div>
+        <div>
+          <label for="inputYtUrl">🎧 YouTube 不公開播放清單（音訊連播）</label>
+          <input type="url" id="inputYtUrl" placeholder="https://youtube.com/playlist?list=..." />
+        </div>
+        <div style="font-size:0.76rem; color:var(--text-sub); background:var(--bg-soft); padding:8px 10px; border-radius:8px;">
+          💡 儲存後會一併寫入 <code>qio_study_data</code>，匯出 JSON 備份時會完整保留。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sm" onclick="closeEditModal()">取消</button>
+        <button type="button" class="btn-primary" onclick="saveSubjectLinks()">儲存連結</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+
   <footer>
-    Q-IO 獨立讀書中心 ｜ 24hr-168.com ｜ 所有進度、網址與筆記僅存於本機瀏覽器，絕不上傳伺服器
+    Q-IO 獨立讀書中心 ｜ 24hr-168.com ｜ 所有進度、單科連結與筆記僅存於本機瀏覽器，絕不上傳伺服器
   </footer>
 
   <script>
@@ -372,6 +518,7 @@
           id: "nou_crim",
           name: "刑法分則",
           tag: "空大・選修",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "侵害國家法益犯罪（瀆職／妨害公務）", done: false },
             { text: "侵害社會法益犯罪（偽造文書／公共危險）", done: false },
@@ -383,6 +530,7 @@
           id: "nou_admin",
           name: "行政法",
           tag: "空大・選修",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "行政法基本原則與法律保留", done: false },
             { text: "行政處分之要件、效力與撤銷廢止", done: false },
@@ -394,6 +542,7 @@
           id: "nou_fair",
           name: "公平交易法",
           tag: "空大・選修（無實體書）",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "限制競爭：獨占、結合與聯合行為", done: false },
             { text: "不公平競爭：虛偽不實廣告與仿冒", done: false },
@@ -404,6 +553,7 @@
           id: "nou_civil",
           name: "民法（財產法篇：總則、債、物權）",
           tag: "空大・選修",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "民法總則：法律行為、代理與消滅時效", done: false },
             { text: "債編總論：契約成立、債務不履行", done: false },
@@ -417,6 +567,7 @@
           id: "land_law",
           name: "土地法規",
           tag: "地政士考科",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "土地法（總則、地籍、地用、徵收）", done: false },
             { text: "平均地權條例與施行細則", done: false },
@@ -428,6 +579,7 @@
           id: "land_reg",
           name: "土地登記實務",
           tag: "地政士考科",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "總登記與標示變更登記", done: false },
             { text: "所有權移轉與繼承登記", done: false },
@@ -439,6 +591,7 @@
           id: "land_civil",
           name: "民法概要與信託法概要",
           tag: "地政士考科",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "民法總則與債編核心考點", done: false },
             { text: "物權編與不動產相關重點", done: false },
@@ -450,6 +603,7 @@
           id: "land_tax",
           name: "土地稅法規",
           tag: "地政士考科",
+          links: { course: "", notes: "", yt: "" },
           chapters: [
             { text: "地價稅與田賦", done: false },
             { text: "土地增值稅與重購退稅", done: false },
@@ -465,14 +619,24 @@
       notes: ""
     };
 
+    function normalizeSubjects(arr, fallback) {
+      const src = Array.isArray(arr) ? arr : fallback;
+      return src.map(s => ({
+        ...s,
+        links: s.links && typeof s.links === "object"
+          ? { course: s.links.course || "", notes: s.links.notes || "", yt: s.links.yt || "" }
+          : { course: "", notes: "", yt: "" }
+      }));
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
         const parsed = JSON.parse(raw);
         return {
-          nou: Array.isArray(parsed.nou) ? parsed.nou : DEFAULT_DATA.nou,
-          land: Array.isArray(parsed.land) ? parsed.land : DEFAULT_DATA.land,
+          nou: normalizeSubjects(parsed.nou, DEFAULT_DATA.nou),
+          land: normalizeSubjects(parsed.land, DEFAULT_DATA.land),
           links: Array.isArray(parsed.links) ? parsed.links : DEFAULT_DATA.links,
           notes: typeof parsed.notes === "string" ? parsed.notes : ""
         };
@@ -482,8 +646,15 @@
     }
 
     let state = loadData();
+    let editingRef = null; // { groupKey, sIdx }
+
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      box.innerHTML = `<div class="toast-msg">${escapeHtml(msg)}</div>`;
     }
 
     // 倒數計時器
@@ -508,7 +679,6 @@
       }).join("");
     }
 
-    // 渲染科目與進度
     function calcPct(groups) {
       let total = 0, done = 0;
       groups.forEach(s => {
@@ -528,6 +698,7 @@
         const total = subj.chapters.length;
         const done = subj.chapters.filter(c => c.done).length;
         const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const lk = subj.links || { course: "", notes: "", yt: "" };
 
         const card = document.createElement("div");
         card.className = "subject-card";
@@ -548,8 +719,24 @@
               <div class="subject-name">${escapeHtml(subj.name)}</div>
               <div style="font-size:0.74rem; color:var(--text-sub);">${escapeHtml(subj.tag)}</div>
             </div>
-            <span class="pill pill-mint">${done}/${total}（${pct}%）</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn-sm" style="padding:4px 8px; font-size:0.74rem;" onclick="openEditModal('${groupKey}', ${sIdx})">✏️ 編輯連結</button>
+              <span class="pill pill-mint">${done}/${total}（${pct}%）</span>
+            </div>
           </div>
+
+          <div class="shortcut-grid">
+            <button type="button" class="shortcut-btn ${lk.course ? 'active-course' : ''}" onclick="openShortcut('${groupKey}', ${sIdx}, 'course', '課程網址')">
+              <span>📺</span><span>課程網址</span>
+            </button>
+            <button type="button" class="shortcut-btn ${lk.notes ? 'active-notes' : ''}" onclick="openShortcut('${groupKey}', ${sIdx}, 'notes', '講義 / 筆記')">
+              <span>📄</span><span>講義 / 筆記</span>
+            </button>
+            <button type="button" class="shortcut-btn ${lk.yt ? 'active-yt' : ''}" onclick="openShortcut('${groupKey}', ${sIdx}, 'yt', 'YT 音訊連播')">
+              <span>🎧</span><span>YT 音訊連播</span>
+            </button>
+          </div>
+
           <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;"></div></div>
           <div class="chapter-list">${chHtml}</div>
           <div class="row" style="margin-top:4px;">
@@ -560,6 +747,54 @@
         wrap.appendChild(card);
       });
     }
+
+    function openShortcut(groupKey, sIdx, type, label) {
+      const subj = state[groupKey][sIdx];
+      const url = (subj.links && subj.links[type] ? subj.links[type] : "").trim();
+      if (!url) {
+        showToast(`尚未設定「${label}」，請先點「編輯連結」`);
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        showToast("網址請以 http:// 或 https:// 開頭");
+        return;
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openEditModal(groupKey, sIdx) {
+      editingRef = { groupKey, sIdx };
+      const subj = state[groupKey][sIdx];
+      const lk = subj.links || { course: "", notes: "", yt: "" };
+      document.getElementById("modalSubjectTitle").textContent = subj.name;
+      document.getElementById("inputCourseUrl").value = lk.course || "";
+      document.getElementById("inputNotesUrl").value = lk.notes || "";
+      document.getElementById("inputYtUrl").value = lk.yt || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("open");
+      editingRef = null;
+    }
+
+    function saveSubjectLinks() {
+      if (!editingRef) return;
+      const { groupKey, sIdx } = editingRef;
+      state[groupKey][sIdx].links = {
+        course: document.getElementById("inputCourseUrl").value.trim(),
+        notes: document.getElementById("inputNotesUrl").value.trim(),
+        yt: document.getElementById("inputYtUrl").value.trim()
+      };
+      saveData();
+      closeEditModal();
+      renderAll();
+      showToast("已儲存單科連結！");
+    }
+
+    document.getElementById("editModal").addEventListener("click", (e) => {
+      if (e.target.id === "editModal") closeEditModal();
+    });
 
     function toggleChapter(groupKey, sIdx, cIdx) {
       state[groupKey][sIdx].chapters[cIdx].done = !state[groupKey][sIdx].chapters[cIdx].done;
@@ -583,11 +818,11 @@
       renderAll();
     }
 
-    // 常用連結
+    // 其他通用連結
     function renderLinks() {
       const box = document.getElementById("linkList");
       if (state.links.length === 0) {
-        box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub);">尚未新增任何課程連結或雲端講義。</div>`;
+        box.innerHTML = `<div style="font-size:0.84rem; color:var(--text-sub);">尚未新增其他通用連結。</div>`;
         return;
       }
       box.innerHTML = state.links.map((lk, idx) => `
@@ -605,7 +840,7 @@
       const title = document.getElementById("linkTitle").value.trim();
       const url = document.getElementById("linkUrl").value.trim();
       const cat = document.getElementById("linkCat").value;
-      if (!title || !url) return alert("請同時填入名稱與網址！");
+      if (!title || !url) return showToast("請同時填入名稱與網址！");
       state.links.unshift({ title, url, cat });
       document.getElementById("linkTitle").value = "";
       document.getElementById("linkUrl").value = "";
@@ -629,7 +864,7 @@
     });
 
     function copyNotes() {
-      navigator.clipboard.writeText(noteEl.value || "").then(() => alert("已複製讀書筆記！"));
+      navigator.clipboard.writeText(noteEl.value || "").then(() => showToast("已複製讀書筆記！"));
     }
 
     // 單獨匯出 / 匯入 JSON
@@ -652,13 +887,18 @@
         try {
           const parsed = JSON.parse(evt.target.result);
           if (!parsed.nou || !parsed.land) throw new Error("格式不符，請選擇讀書中心匯出的 JSON 檔");
-          state = parsed;
-          noteEl.value = state.notes || "";
+          state = {
+            nou: normalizeSubjects(parsed.nou, DEFAULT_DATA.nou),
+            land: normalizeSubjects(parsed.land, DEFAULT_DATA.land),
+            links: Array.isArray(parsed.links) ? parsed.links : DEFAULT_DATA.links,
+            notes: typeof parsed.notes === "string" ? parsed.notes : ""
+          };
+          noteEl.value = state.notes;
           saveData();
           renderAll();
-          alert("已成功匯入讀書進度！");
+          showToast("已成功匯入讀書進度！");
         } catch (err) {
-          alert("匯入失敗：" + err.message);
+          showToast("匯入失敗：" + err.message);
         } finally {
           e.target.value = "";
         }
@@ -682,13 +922,6 @@
     }
 
     renderAll();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
